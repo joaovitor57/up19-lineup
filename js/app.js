@@ -1,12 +1,12 @@
 /**
- * Controlador principal do app Universo Paralello #19 (v1.5.8).
+ * Controlador principal do app Universo Paralello #19 (v1.5.9).
  * Carrega data/lineup.json (com fallback local), gerencia busca sem acento,
  * filtros, roteiro dinâmico por blocos, compartilhamento PNG e ciclo de vida PWA/Offline.
  */
 (function (global) {
   "use strict";
 
-  const APP_VERSION = "1.5.8";
+  const APP_VERSION = "1.5.9";
   const PRIORITY_SYMBOLS = { must: "★", want: "✓", maybe: "?" };
   const PRIORITY_LABELS = { must: "Imperdível", want: "Quero ver", maybe: "Se der" };
 
@@ -43,7 +43,9 @@
   let dailyDeck = [];
   let activeDailyIndex = 0;
   let deferredInstallPrompt = null;
-  let currentShareDataUrl = null;
+  let currentShareBlob = null;
+  let currentShareBlobUrl = null;
+  let sharePreviewSeq = 0;
   let currentShareFilename = "meu-roteiro-up19.png";
   let toastTimer = null;
 
@@ -81,6 +83,50 @@
   function isInAppBrowser() {
     const ua = navigator.userAgent || "";
     return /Instagram|FBAN|FBAV|WhatsApp|Line\/|TikTok|Snapchat/i.test(ua);
+  }
+
+  function isIOSDevice() {
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function canvasToBlobAsync(canvas) {
+    return new Promise(function (resolve, reject) {
+      if (canvas && typeof canvas.toBlob === "function") {
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error("Falha ao gerar imagem PNG."));
+          }
+        }, "image/png");
+        return;
+      }
+      try {
+        const dataUrl = canvas.toDataURL("image/png");
+        const parts = dataUrl.split(",");
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: "image/png" }));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function canShareFiles(files) {
+    try {
+      return Boolean(
+        navigator.share &&
+        navigator.canShare &&
+        Array.isArray(files) &&
+        files.length > 0 &&
+        navigator.canShare({ files: files })
+      );
+    } catch (e) {
+      return false;
+    }
   }
 
   function showToast(msg) {
@@ -1281,6 +1327,7 @@
     const batchRow = $("shareBatchRow");
     const singleBtn = $("downloadPngBtn");
     const deckNav = $("shareDeckNav");
+    const useIosLabel = isIOSDevice();
 
     batchRow.classList.toggle("hidden", !multiDaily);
     singleBtn.classList.toggle("hidden", multiDaily);
@@ -1288,20 +1335,25 @@
 
     if (multiDaily) {
       const total = dailyDeck.length;
-      $("downloadAllPngBtn").textContent = "⬇️ Baixar Todos (" + total + " PNGs)";
-      $("downloadSingleDayBtn").textContent = "⬇️ Só " + (activeCard ? activeCard.dayLabel : "este dia");
+      $("downloadAllPngBtn").textContent = useIosLabel
+        ? ("📲 Salvar Todos (" + total + " PNGs)")
+        : ("⬇️ Baixar Todos (" + total + " PNGs)");
+      $("downloadSingleDayBtn").textContent = useIosLabel
+        ? ("📲 Só " + (activeCard ? activeCard.dayLabel : "este dia"))
+        : ("⬇️ Só " + (activeCard ? activeCard.dayLabel : "este dia"));
       $("deckFilenameLabel").textContent = (activeDailyIndex + 1) + "/" + total + " • " + (activeCard ? activeCard.filename : "");
       $("deckPrevBtn").disabled = activeDailyIndex <= 0;
       $("deckNextBtn").disabled = activeDailyIndex >= total - 1;
     } else if (isDaily && activeCard) {
-      singleBtn.textContent = "⬇️ Baixar " + activeCard.dayLabel + " (PNG)";
+      singleBtn.textContent = (useIosLabel ? "📲 Salvar " : "⬇️ Baixar ") + activeCard.dayLabel + " (PNG)";
     } else {
-      singleBtn.textContent = "⬇️ Baixar PNG";
+      singleBtn.textContent = useIosLabel ? "📲 Salvar PNG" : "⬇️ Baixar PNG";
     }
   }
 
-  function refreshSharePreview() {
+  async function refreshSharePreview() {
     if (!lineup) return;
+    const seq = ++sharePreviewSeq;
     const state = global.UP19Store.getState();
     const isDaily = state.cardMode !== "stage";
 
@@ -1319,19 +1371,31 @@
       currentShareFilename = "meu-lineup-up19.png";
     }
 
-    const imgEl = $("sharePreviewImg");
-    const infoEl = $("sharePreviewInfo");
-
-    currentShareDataUrl = result.canvas.toDataURL("image/png");
-    imgEl.src = currentShareDataUrl;
-    imgEl.alt = activeCard
-      ? ("Card do dia " + activeCard.dayLabel + " — Universo Paralello #19")
-      : "Card do seu line-up no Universo Paralello #19";
-
-    const dims = result.ratio === "9:16" ? "1080×1920" : "1080×1350";
-    infoEl.textContent = currentShareFilename + " • " + dims + " • Segure na imagem para salvar";
-
     updateShareActionButtons(isDaily, activeCard);
+
+    try {
+      const blob = await canvasToBlobAsync(result.canvas);
+      if (seq !== sharePreviewSeq) return;
+
+      if (currentShareBlobUrl) {
+        URL.revokeObjectURL(currentShareBlobUrl);
+      }
+      currentShareBlob = blob;
+      currentShareBlobUrl = URL.createObjectURL(blob);
+
+      const imgEl = $("sharePreviewImg");
+      const infoEl = $("sharePreviewInfo");
+      imgEl.src = currentShareBlobUrl;
+      imgEl.alt = activeCard
+        ? ("Card do dia " + activeCard.dayLabel + " — Universo Paralello #19")
+        : "Card do seu line-up no Universo Paralello #19";
+
+      const dims = result.ratio === "9:16" ? "1080×1920" : "1080×1350";
+      infoEl.textContent = currentShareFilename + " • " + dims + " • Segure na imagem para salvar";
+    } catch (err) {
+      console.error("Erro ao gerar prévia PNG:", err);
+      showToast("Não foi possível gerar a prévia PNG.");
+    }
   }
 
   function openShareModal() {
@@ -1356,33 +1420,66 @@
     document.body.style.overflow = "";
   }
 
-  function triggerDataUrlDownload(dataUrl, filename) {
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = dataUrl;
+    a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 4000);
   }
 
   async function handleDownloadAllDaily() {
     const state = global.UP19Store.getState();
     if (!dailyDeck || dailyDeck.length === 0) {
-      showToast("Nenhum dia com atrações para baixar ainda.");
+      showToast("Nenhum dia com atrações para salvar ainda.");
       return;
     }
+
+    const total = dailyDeck.length;
+
+    // No iOS (Safari / PWA), usa Web Share API nativa com múltiplos arquivos File para salvar direto em Fotos
+    if (isIOSDevice()) {
+      try {
+        showToast("Preparando " + total + " imagens para salvar...");
+        const files = [];
+        for (let i = 0; i < total; i++) {
+          const card = dailyDeck[i];
+          const res = global.UP19Share.generateSingleDayCardCanvas(lineup, state, card, i, total);
+          const blob = await canvasToBlobAsync(res.canvas);
+          files.push(new File([blob], card.filename, { type: "image/png" }));
+        }
+        if (canShareFiles(files)) {
+          await navigator.share({
+            files: files,
+            title: "Meu Roteiro • Universo Paralello #19"
+          });
+          showToast("Imagens prontas! Toque em Salvar em Fotos.");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        console.warn("Web Share em lote indisponível no iOS:", err);
+      }
+      showToast("Toque em cada dia acima e segure o dedo na imagem para Salvar em Fotos!");
+      return;
+    }
+
     if (isInAppBrowser()) {
       showToast("No Instagram/WhatsApp, toque em cada dia e segure o dedo na imagem para salvar!");
       return;
     }
 
-    const total = dailyDeck.length;
     for (let i = 0; i < total; i++) {
       const card = dailyDeck[i];
       const res = global.UP19Share.generateSingleDayCardCanvas(lineup, state, card, i, total);
-      const dataUrl = res.canvas.toDataURL("image/png");
+      const blob = await canvasToBlobAsync(res.canvas);
       showToast("Baixando " + (i + 1) + "/" + total + ": " + card.filename);
-      triggerDataUrlDownload(dataUrl, card.filename);
+      triggerBlobDownload(blob, card.filename);
       if (i < total - 1) {
         await new Promise(function (resolve) { setTimeout(resolve, 340); });
       }
@@ -1390,13 +1487,33 @@
     showToast(total + " arquivos PNG baixados (1 por dia)!");
   }
 
-  function handleDownloadImage() {
-    if (!currentShareDataUrl) return;
+  async function handleDownloadImage() {
+    if (!currentShareBlob) return;
+
+    // No iOS, abre o menu nativo (Salvar Imagem direto em Fotos) via Web Share com File
+    if (isIOSDevice()) {
+      try {
+        const file = new File([currentShareBlob], currentShareFilename, { type: "image/png" });
+        if (canShareFiles([file])) {
+          await navigator.share({
+            files: [file],
+            title: "Universo Paralello #19"
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        console.warn("Web Share indisponível no iOS:", err);
+      }
+      showToast("Segure o dedo na imagem acima e toque em Salvar em Fotos!");
+      return;
+    }
+
     if (isInAppBrowser()) {
       showToast("Segure o dedo na imagem acima e toque em Salvar!");
       return;
     }
-    triggerDataUrlDownload(currentShareDataUrl, currentShareFilename);
+    triggerBlobDownload(currentShareBlob, currentShareFilename);
     showToast("Salvo: " + currentShareFilename);
   }
 

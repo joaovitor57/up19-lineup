@@ -142,3 +142,9 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 ## Novidades da v1.5.8 (Rodapé Centralizado e Livre do Botão Voltar ao Topo)
 - **Rodapé simplificado e centralizado:** atualizado para **`UP Planner Ed. 19 - V: 1.5.8`** centralizado horizontalmente com respiro lateral (`52px`), evitando que o botão flutuante `↑` (*Voltar ao topo*) cubra o número da versão no mobile.
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.8`.
+
+## Novidades da v1.5.9 (Correção para Salvar Imagens no iOS via Web Share + Blob)
+- **Prévia com `Blob` e `URL.createObjectURL`:** substituiu strings `base64` gigantes na prévia do modal por `Blob` leve (`canvas.toBlob`), reduzindo uso de memória e destravando o *"Salvar em Fotos"* no toque longo do iOS Safari.
+- **Web Share API nativa no iPhone/iPad:** os botões **📲 Salvar PNG** e **📲 Salvar Todos** agora abrem o menu nativo do iOS (`navigator.share({ files })`), permitindo salvar 1 ou todos os dias direto no app **Fotos** em um único toque (mantendo o download direto por `Blob URL` no Desktop e Android).
+- **Prévia mais compacta no modal (`40dvh`):** mantém o botão de salvar visível na tela do iPhone sem precisar rolar o painel.
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.9`.
