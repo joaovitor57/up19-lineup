@@ -125,3 +125,9 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **URL oficial atualizada:** todas as meta tags Open Graph/Twitter (`index.html`), rodapés dos cards PNG (`js/share-card.js`) e links do app agora apontam para **`https://joaovitor57.github.io/up19-lineup/`**.
 - **Estrutura otimizada para GitHub Pages:** removido `netlify.toml` e incluído arquivo `.nojekyll` na raiz para publicação mais rápida e limpa, sem sobreposição de selos na barra inferior mobile.
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.5`.
+
+## Novidades da v1.5.6 (2º Set do Blazy no B2B + Padronização Sem Horário)
+- **UP Beach Club (+1 data):** **Victor Lou b2b Blazy** atualizado com data `02/01` (2º set do Blazy verificado no Bandsintown/Hypebot, sem horário definido).
+- **Main Floor (mantido conforme flyer oficial):** **GR-87 b2b Cosmic Species** preservado em `02/01 • 00:00–02:00`.
+- **Padronização fora do Main Floor:** removido o horário isolado da **Jula** (`30/12`), deixando todas as 55 datas fora do Main Floor no padrão uniforme *"somente data / horário a definir"* até a divulgação da timetable oficial.
+- Catálogo atualizado para **127 atrações com data em 7 palcos** (536 atrações no total) e cache offline atualizado para `up19-cache-v1.5.6`.

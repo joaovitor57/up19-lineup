@@ -4,10 +4,10 @@
     "edition": "19ª Edição",
     "dates": "27/12/2026 a 04/01/2027",
     "location": "Praia de Pratigi, Bahia",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "timetableReady": true,
     "timetableStatus": "partial",
-    "timetableNote": "Main Floor com possíveis horários (72 sets • vazado, sujeito a alterações) e datas confirmadas sem horário em Palco Paralello (28), Artboat (13), UP Beach Club (9, incl. Jula 06:30), 303 Stage (2), Tropikalien (1) e Chill Out (1). Horários exatos entram assim que a timetable oficial sair."
+    "timetableNote": "Main Floor com possíveis horários (72 sets • vazado, sujeito a alterações) e datas confirmadas sem horário em Palco Paralello (28), Artboat (13), UP Beach Club (10), 303 Stage (2), Tropikalien (1) e Chill Out (1). Horários exatos entram assim que a timetable oficial sair."
   },
   "days": [
     {
@@ -2382,7 +2382,7 @@
           "id": "up-beach-club::jula",
           "name": "Jula",
           "day": "2026-12-30",
-          "startTime": "06:30",
+          "startTime": null,
           "endTime": null,
           "tags": []
         },
@@ -2621,7 +2621,7 @@
         {
           "id": "up-beach-club::victor-lou-b2b-blazy",
           "name": "Victor Lou b2b Blazy",
-          "day": null,
+          "day": "2027-01-02",
           "startTime": null,
           "endTime": null,
           "tags": []
