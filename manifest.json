@@ -1,0 +1,26 @@
+{
+  "name": "Universo Paralello #19 — Line-up Planner",
+  "short_name": "UP #19",
+  "description": "Monte seu roteiro nos 8 palcos do Universo Paralello #19 em Pratigi e gere seu card PNG. Funciona 100% offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

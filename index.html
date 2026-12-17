@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="oled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Universo Paralello #19 • Monte seu Roteiro</title>
+  <meta name="description" content="Organize os DJs e atrações que você quer ver nos 8 palcos do Universo Paralello #19 (27/12/2026 a 04/01/2027) na Praia de Pratigi e compartilhe seu card PNG. Funciona 100% offline." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UP #19" />
+
+  <link rel="canonical" href="https://up19-lineup.netlify.app/" />
+
+  <!-- Open Graph / WhatsApp / Instagram / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://up19-lineup.netlify.app/" />
+  <meta property="og:site_name" content="Universo Paralello #19 Planner" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="Universo Paralello #19 • Monte seu Roteiro" />
+  <meta property="og:description" content="Marque seus DJs favoritos nos 8 palcos de Pratigi, monte seu roteiro personalizado de 27/12 a 04/01 e gere seu card PNG para Stories e WhatsApp. Funciona offline!" />
+  <meta property="og:image" content="https://up19-lineup.netlify.app/assets/og-cover.png" />
+  <meta property="og:image:secure_url" content="https://up19-lineup.netlify.app/assets/og-cover.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Universo Paralello #19 — Monte seu roteiro nos 8 palcos de Pratigi" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://up19-lineup.netlify.app/" />
+  <meta name="twitter:title" content="Universo Paralello #19 • Monte seu Roteiro" />
+  <meta name="twitter:description" content="Organize seu line-up nos 8 palcos de Pratigi e gere um card PNG pronto para compartilhar." />
+  <meta name="twitter:image" content="https://up19-lineup.netlify.app/assets/og-cover.png" />
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+
+  <!-- Local Stylesheet (Zero CDN) -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div id="networkBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>UP</span>
+          <span>#19</span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Universo Paralello #19</h1>
+          <p class="brand-sub">Praia de Pratigi • 27/12 a 04/01</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="installAppBtn" class="icon-btn hidden" title="Instalar aplicativo offline">
+          📲 <span>Instalar</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="Alternar modo Noite OLED / Sol na Praia">
+          ☀️ <span>Sol</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navegação Desktop -->
+    <nav class="desktop-tabs" aria-label="Navegação principal">
+      <button type="button" class="desktop-tab active" data-tab="stages">🎛️ Palcos</button>
+      <button type="button" class="desktop-tab" data-tab="timeline">🕒 Timeline</button>
+      <button type="button" class="desktop-tab" data-tab="selection">
+        <span>⭐ Minha Seleção</span>
+        <span id="desktopSelectionCount" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="desktop-tab" data-tab="schedule">📅 Roteiro</button>
+      <button type="button" class="desktop-share-btn" data-open-share>🖼️ Gerar Card PNG</button>
+    </nav>
+
+    <!-- Resumo rápido clicável (funciona como filtro instantâneo) -->
+    <section class="stats-strip" aria-label="Resumo e filtro por prioridade">
+      <button type="button" class="stat-card" data-stat-filter="selected" aria-pressed="false" title="Filtrar todos os artistas marcados">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Marcados</span>
+      </button>
+      <button type="button" class="stat-card stat-must" data-stat-filter="must" aria-pressed="false" title="Filtrar apenas ★ Imperdível">
+        <span class="stat-value" id="statMust">0</span>
+        <span class="stat-label">★ Imperdível</span>
+      </button>
+      <button type="button" class="stat-card stat-want" data-stat-filter="want" aria-pressed="false" title="Filtrar apenas ✓ Quero ver">
+        <span class="stat-value" id="statWant">0</span>
+        <span class="stat-label">✓ Quero ver</span>
+      </button>
+      <button type="button" class="stat-card stat-maybe" data-stat-filter="maybe" aria-pressed="false" title="Filtrar apenas ? Se der">
+        <span class="stat-value" id="statMaybe">0</span>
+        <span class="stat-label">? Se der</span>
+      </button>
+    </section>
+
+    <!-- ABA 1: PALCOS -->
+    <section id="viewStages">
+      <div class="controls-panel">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <label for="searchInput" class="sr-only">Buscar artista ou palco</label>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar DJ, banda ou palco..."
+            autocomplete="off"
+          />
+          <button type="button" id="searchClearBtn" class="search-clear hidden" aria-label="Limpar busca">×</button>
+        </div>
+
+        <div class="scroll-carousel" data-carousel>
+          <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar palcos para a esquerda">‹</button>
+          <div id="stagePills" class="scroll-row" role="tablist" aria-label="Filtrar por palco"></div>
+          <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar palcos para a direita">›</button>
+        </div>
+        <div class="stages-toolbar">
+          <div class="sort-segmented" role="group" aria-label="Ordenação dos artistas">
+            <button type="button" id="sortAlphaBtn" class="sort-btn active" data-stage-sort="alpha">A–Z</button>
+            <button type="button" id="sortTimeBtn" class="sort-btn" data-stage-sort="time">🕒 Horário</button>
+          </div>
+          <div class="stages-toolbar-right">
+            <button type="button" id="activeFilterChip" class="filter-active-chip hidden" title="Clique para limpar o filtro"></button>
+            <button type="button" id="toggleCollapseAllBtn" class="toolbar-ghost-btn hidden">Recolher todos</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-bar" aria-label="Legenda de marcação">
+        <span class="legend-title">Toque ou clique no artista para alternar:</span>
+        <div class="legend-items">
+          <span class="legend-chip legend-want">1× ✓ Quero ver</span>
+          <span class="legend-chip legend-must">2× ★ Imperdível</span>
+          <span class="legend-chip legend-maybe">3× ? Se der</span>
+          <span class="legend-chip legend-clear">4× × Limpar</span>
+        </div>
+      </div>
+
+      <div id="stagesList" aria-live="polite"></div>
+    </section>
+
+    <!-- ABA TIMELINE POR PALCO -->
+    <section id="viewTimeline" class="hidden">
+      <div class="view-toolbar">
+        <h2 class="view-heading">Timeline por Palco</h2>
+        <div class="btn-group">
+          <button type="button" id="timelineDemoToggleBtn" class="btn btn-secondary hidden">👀 Ver prévia</button>
+        </div>
+      </div>
+
+      <div id="timelineInfoBanner" class="timeline-info-banner hidden"></div>
+
+      <div id="timelineDemoBanner" class="timeline-demo-banner hidden">
+        <span>🧪 <strong>Modo Prévia:</strong> horários ilustrativos apenas para testar o visual, alertas de conflito e "Tocando Agora".</span>
+        <button type="button" id="exitTimelineDemoBtn" class="text-link-btn">Sair da prévia</button>
+      </div>
+
+      <div id="timelinePendingBox" class="hidden"></div>
+
+      <div id="timelineActiveBox" class="hidden">
+        <div class="timeline-controls">
+          <div class="scroll-carousel" data-carousel>
+          <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar dias para a esquerda">‹</button>
+          <div id="timelineDayPills" class="scroll-row" role="tablist" aria-label="Filtrar timeline por dia"></div>
+          <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar dias para a direita">›</button>
+        </div>
+          <div class="scroll-carousel" data-carousel>
+          <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar palcos da timeline para a esquerda">‹</button>
+          <div id="timelineStagePills" class="scroll-row" aria-label="Filtrar timeline por palco"></div>
+          <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar palcos da timeline para a direita">›</button>
+        </div>
+          <div class="timeline-quick-bar">
+            <button type="button" id="timelineMyOnlyBtn" class="timeline-toggle-btn" aria-pressed="false">
+              ⭐ Só minha grade
+            </button>
+            <button type="button" id="timelineNowBtn" class="timeline-now-btn">
+              🔴 Tocando agora
+            </button>
+          </div>
+        </div>
+
+        <div id="timelineSummary" class="itinerary-summary"></div>
+        <div id="timelineList" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: MINHA SELEÇÃO -->
+    <section id="viewSelection" class="hidden">
+      <div class="view-toolbar">
+        <h2 class="view-heading">Minha Seleção</h2>
+        <div class="btn-group">
+          <button type="button" id="clearSelectionBtn" class="btn btn-danger">🗑️ Limpar Seleção</button>
+          <button type="button" class="btn btn-primary" data-open-share>🖼️ Gerar Card PNG</button>
+        </div>
+      </div>
+      <div id="selectionList"></div>
+    </section>
+
+    <!-- ABA 3: ROTEIRO DINÂMICO -->
+    <section id="viewSchedule" class="hidden">
+      <div class="view-toolbar">
+        <h2 class="view-heading">Meu Roteiro</h2>
+        <div class="btn-group">
+          <button type="button" id="openAutoGenBtn" class="btn btn-primary">✨ Gerar pela Seleção</button>
+          <button type="button" id="clearItineraryBtn" class="btn btn-danger">🗑️ Limpar</button>
+        </div>
+      </div>
+
+      <div class="day-picker-card">
+        <div class="day-picker-top">
+          <p class="day-picker-title">Quais dias você vai estar em Pratigi? (toque para ligar/desligar)</p>
+          <button type="button" id="selectAllDaysBtn" class="text-link-btn hidden">Todos os 9 dias</button>
+        </div>
+        <div class="scroll-carousel" data-carousel>
+          <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar dias do roteiro para a esquerda">‹</button>
+          <div id="dayToggleRow" class="scroll-row" aria-label="Selecionar dias do festival"></div>
+          <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar dias do roteiro para a direita">›</button>
+        </div>
+      </div>
+
+      <div id="itinerarySummary" class="itinerary-summary"></div>
+      <div id="undatedDrawer" class="undated-drawer hidden"></div>
+      <div id="scheduleList" class="day-list"></div>
+    </section>
+
+    <footer class="app-footer" aria-label="Informações da versão">
+      <div class="footer-inner">
+        <span>Universo Paralello #19 Planner • Praia de Pratigi</span>
+        <span class="version-pill" id="appVersionBadge">v1.5.4</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Navegação Inferior Mobile -->
+  <nav class="bottom-nav" aria-label="Menu inferior">
+    <button type="button" class="nav-item active" data-tab="stages">
+      <span class="nav-icon" aria-hidden="true">🎛️</span>
+      <span>Palcos</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="timeline">
+      <span class="nav-icon" aria-hidden="true">🕒</span>
+      <span>Timeline</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="selection">
+      <span class="nav-icon" aria-hidden="true">⭐</span>
+      <span>Seleção</span>
+      <span id="navSelectionBadge" class="nav-badge hidden">0</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="schedule">
+      <span class="nav-icon" aria-hidden="true">📅</span>
+      <span>Roteiro</span>
+    </button>
+    <button type="button" class="nav-item nav-share" data-open-share>
+      <span class="nav-icon" aria-hidden="true">🖼️</span>
+      <span>Card</span>
+    </button>
+  </nav>
+
+  <!-- Botão Voltar ao Topo -->
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Voltar ao topo">↑</button>
+
+  <!-- Modal Baixar Card PNG (Bottom Sheet) -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="shareModalTitle" class="sheet-title">Baixar Card PNG</h2>
+        <button type="button" id="closeShareModalBtn" class="sheet-close" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="sheet-body">
+        <div>
+          <label for="userNameInput" class="field-label">Seu nome ou @ do Instagram (aparece no topo do card)</label>
+          <input
+            type="text"
+            id="userNameInput"
+            class="text-input"
+            maxlength="32"
+            placeholder="Ex.: @seu_insta ou seu nome"
+          />
+        </div>
+
+        <div>
+          <span class="field-label">Formato de Exportação</span>
+          <div class="card-mode-segmented">
+            <button type="button" class="ratio-btn active" data-card-mode="daily">📅 1 Arquivo por Dia</button>
+            <button type="button" class="ratio-btn" data-card-mode="stage">🎛️ Tudo em 1 Card</button>
+          </div>
+        </div>
+
+        <div id="shareDayFilterWrap" class="hidden">
+          <div class="share-deck-head">
+            <span class="field-label" style="margin:0;">Arquivos gerados (1 PNG por dia)</span>
+            <span id="shareDeckCounter" class="deck-counter-pill">0 arquivos</span>
+          </div>
+          <div class="scroll-carousel" data-carousel>
+            <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar dias do card para a esquerda">‹</button>
+            <div id="shareDayPills" class="scroll-row" aria-label="Escolher dia para visualizar o card PNG"></div>
+            <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar dias do card para a direita">›</button>
+          </div>
+        </div>
+
+        <div id="inAppBrowserAlert" class="inapp-alert hidden">
+          <strong>Dica para Instagram / WhatsApp:</strong> navegadores internos às vezes bloqueiam downloads automáticos. Toque em cada dia acima, <strong>segure o dedo na imagem abaixo</strong> e toque em <strong>Salvar Imagem</strong>!
+        </div>
+
+        <div class="preview-box">
+          <div id="shareDeckNav" class="deck-nav-bar hidden">
+            <button type="button" id="deckPrevBtn" class="deck-nav-btn" aria-label="Dia anterior">‹ Anterior</button>
+            <span id="deckFilenameLabel" class="deck-filename"></span>
+            <button type="button" id="deckNextBtn" class="deck-nav-btn" aria-label="Próximo dia">Próximo ›</button>
+          </div>
+          <img id="sharePreviewImg" class="preview-img" alt="Prévia do card PNG" />
+          <p id="sharePreviewInfo" class="preview-hint"></p>
+        </div>
+
+        <div class="sheet-actions">
+          <div id="shareBatchRow" class="sheet-actions-row hidden">
+            <button type="button" id="downloadAllPngBtn" class="btn btn-primary">⬇️ Baixar Todos</button>
+            <button type="button" id="downloadSingleDayBtn" class="btn btn-secondary">⬇️ Só este dia</button>
+          </div>
+
+          <button type="button" id="downloadPngBtn" class="btn btn-primary">⬇️ Baixar PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Limpeza -->
+  <div id="clearModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="clearModalTitle" class="sheet-title">Limpar toda a seleção?</h2>
+        <button type="button" id="closeClearModalBtn" class="sheet-close" aria-label="Fechar">×</button>
+      </div>
+      <div class="sheet-body">
+        <p style="margin:0;color:var(--text-secondary);font-size:14.5px;">
+          Todos os artistas marcados nos 8 palcos serão desmarcados. Suas anotações na aba Roteiro serão mantidas.
+        </p>
+        <div class="sheet-actions-row">
+          <button type="button" id="cancelClearBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="button" id="confirmClearBtn" class="btn btn-danger">Sim, limpar tudo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar / Editar Bloco do Roteiro -->
+  <div id="blockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="blockModalTitle" class="sheet-title">Adicionar ao Roteiro</h2>
+        <button type="button" id="closeBlockModalBtn" class="sheet-close" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="sheet-body">
+        <div>
+          <span class="field-label">Período do dia</span>
+          <div id="periodChoices" class="choice-grid"></div>
+        </div>
+
+        <div class="inline-time-row">
+          <div>
+            <label for="blockTimeInput" class="field-label">Horário (opcional)</label>
+            <input
+              type="text"
+              id="blockTimeInput"
+              class="text-input"
+              maxlength="16"
+              placeholder="Ex.: 22:00"
+            />
+          </div>
+          <div>
+            <label for="blockNoteInput" class="field-label">Nota rápida (opcional)</label>
+            <input
+              type="text"
+              id="blockNoteInput"
+              class="text-input"
+              maxlength="240"
+              placeholder="Ex.: Ponto de encontro com a galera..."
+            />
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Palco</span>
+          <div id="stageTargetChoices" class="choice-grid"></div>
+        </div>
+
+        <div>
+          <span class="field-label">Ou atividade / descanso</span>
+          <div id="activityTargetChoices" class="choice-grid"></div>
+        </div>
+
+        <div>
+          <div class="section-subhead">
+            <span class="field-label" style="margin:0;">Vincular DJs da Minha Seleção (opcional)</span>
+            <button type="button" id="toggleAllArtistsPickerBtn" class="text-link-btn hidden">Ver todos marcados</button>
+          </div>
+          <div id="blockArtistPicker" class="artist-picker-box"></div>
+        </div>
+
+        <div class="sheet-actions-row">
+          <button type="button" id="cancelBlockBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="button" id="saveBlockBtn" class="btn btn-primary">💾 Salvar no Dia</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Limpeza do Roteiro -->
+  <div id="clearItineraryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clearItineraryTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="clearItineraryTitle" class="sheet-title">Limpar todo o roteiro?</h2>
+        <button type="button" id="closeClearItineraryBtn" class="sheet-close" aria-label="Fechar">×</button>
+      </div>
+      <div class="sheet-body">
+        <p style="margin:0;color:var(--text-secondary);font-size:14.5px;">
+          Todos os blocos adicionados nos dias serão apagados. Sua lista de artistas marcados em <strong>Minha Seleção</strong> será mantida intacta.
+        </p>
+        <div class="sheet-actions-row">
+          <button type="button" id="cancelClearItineraryBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="button" id="confirmClearItineraryBtn" class="btn btn-danger">Sim, limpar roteiro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Gerador de Roteiro Automático -->
+  <div id="autoItineraryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="autoGenTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="autoGenTitle" class="sheet-title">✨ Gerar Roteiro Dinâmico</h2>
+        <button type="button" id="closeAutoGenBtn" class="sheet-close" aria-label="Fechar">×</button>
+      </div>
+      <div class="sheet-body">
+        <p style="margin:0;color:var(--text-secondary);font-size:14px;">
+          Monta automaticamente os blocos dos seus dias ativos a partir dos DJs marcados na <strong>Minha Seleção</strong>, agrupando sets seguidos no mesmo palco e desempatando conflitos por prioridade (<strong>★ &gt; ✓ &gt; ?</strong>).
+        </p>
+
+        <div id="autoGenPreviewStats" class="autogen-preview-box"></div>
+
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="optIncludeBreaks" checked />
+            <span>
+              <strong>Incluir pausas de descanso e praia</strong>
+              <small>Sugere blocos de recuperação quando houver janelas livres longas (&ge; 3h30) ou intervalo pré-virada.</small>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="optSuggestUndated" />
+            <span>
+              <strong>Encaixar palcos ainda sem horário</strong>
+              <small>Distribui DJs de palcos sem timetable nos períodos livres conforme a vibe de cada pista (ou deixe desmarcado para mantê-los na gaveta "Aguardando horário").</small>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="optKeepManual" checked />
+            <span>
+              <strong>Preservar meus blocos manuais</strong>
+              <small>Atualiza apenas blocos automáticos sem apagar seus pontos de encontro ou anotações pessoais.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="sheet-actions-row">
+          <button type="button" id="cancelAutoGenBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="button" id="confirmAutoGenBtn" class="btn btn-primary">✨ Gerar agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts Locais (Zero CDN) -->
+  <script src="data/local-preview-fallback.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/share-card.js" defer></script>
+  <script src="js/timeline.js" defer></script>
+  <script src="js/itinerary-gen.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
