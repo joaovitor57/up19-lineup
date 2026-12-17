@@ -131,3 +131,10 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **Main Floor (mantido conforme flyer oficial):** **GR-87 b2b Cosmic Species** preservado em `02/01 • 00:00–02:00`.
 - **Padronização fora do Main Floor:** removido o horário isolado da **Jula** (`30/12`), deixando todas as 55 datas fora do Main Floor no padrão uniforme *"somente data / horário a definir"* até a divulgação da timetable oficial.
 - Catálogo atualizado para **127 atrações com data em 7 palcos** (536 atrações no total) e cache offline atualizado para `up19-cache-v1.5.6`.
+
+## Novidades da v1.5.7 (Cards PNG por Dia: Leitura e Identificação por Palco Aprimoradas)
+- **Ordem cronológica com coluna de horário fixa:** todos os nomes de artistas com horário agora ficam alinhados na mesma linha vertical, sem efeito zigue-zague.
+- **Selos de palco coloridos:** pílulas de palco preenchidas com a cor oficial de cada pista + ponto colorido + barra lateral de 10px, além de **resumo visual de palcos** no cabeçalho de cada dia (ex.: `Main Floor (6) • Artboat (2) • Beach Club (1)`).
+- **Seção `⏳ HORÁRIO A DEFINIR • POR PALCO`:** artistas com data confirmada e horário a definir são agrupados automaticamente em cartões coloridos por palco abaixo da programação cronológica (sem repetir `"A definir"` em todas as linhas).
+- **Quebra em até 2 linhas e destaque para `★ Imperdível`:** nomes longos (como *Sintonia 25 Anos*) não são cortados; itens `★ Imperdível` ganham fundo dourado sutil; dias com poucos itens usam fontes maiores para melhor leitura no celular.
+- **Legenda no Card `Sem data`:** incluída a legenda `★ Imperdível • ✓ Quero ver • ? Se der` e cabeçalhos coloridos por palco também no card de *Aguardando Horários (A–Z)*.

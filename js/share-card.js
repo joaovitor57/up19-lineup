@@ -982,6 +982,24 @@
     "Sáb": "SÁBADO"
   };
 
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || "").replace("#", "").trim();
+    let r = 16, g = 185, b = 129;
+    if (clean.length === 3) {
+      r = parseInt(clean[0] + clean[0], 16);
+      g = parseInt(clean[1] + clean[1], 16);
+      b = parseInt(clean[2] + clean[2], 16);
+    } else if (clean.length === 6) {
+      r = parseInt(clean.slice(0, 2), 16);
+      g = parseInt(clean.slice(2, 4), 16);
+      b = parseInt(clean.slice(4, 6), 16);
+    }
+    if (isNaN(r) || isNaN(g) || isNaN(b)) {
+      return "rgba(16, 185, 129, " + alpha + ")";
+    }
+    return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+  }
+
   function slugAscii(str) {
     return String(str || "")
       .normalize("NFD")
@@ -1011,10 +1029,12 @@
   };
 
   /**
-   * Constrói o baralho de cards "1 arquivo PNG por dia":
-   * - Um card separado para cada dia que tiver blocos no Roteiro OU artistas selecionados com data.
-   * - Se houver artistas selecionados em palcos ainda sem horário (e não alocados em nenhum dia),
-   *   gera um card extra "Sem data" no final, ordenado por palco e ordem alfabética (A–Z).
+   * Constrói o baralho de cards "1 arquivo PNG por dia" (v1.5.7):
+   * - Separa em cada dia:
+   *   1) timedEntries: sets e blocos com horário definido em ordem cronológica.
+   *   2) pendingStageGroups: atrações com data confirmada e horário a definir, agrupadas por palco.
+   *   3) stageSummary: resumo de palcos daquele dia com contagem para pílulas no cabeçalho.
+   * - Gera também o card final "Sem data" para atrações ainda sem data confirmada (A–Z por palco).
    */
   function buildDailyCardsDeck(lineup, state) {
     const deck = [];
@@ -1046,7 +1066,6 @@
       }
     }
 
-    // Rastrear artistas já alocados em algum bloco do roteiro
     const scheduledArtistIds = new Set();
     Object.keys(itinerary).forEach(function (dId) {
       const list = itinerary[dId];
@@ -1057,7 +1076,6 @@
       }
     });
 
-    // Agrupar artistas marcados por dayIso
     const selectedByDay = {};
     const undatedSelectedByStage = {};
     const selKeys = Object.keys(selections);
@@ -1073,7 +1091,9 @@
       } else if (!scheduledArtistIds.has(aid)) {
         if (!undatedSelectedByStage[info.stageId]) {
           undatedSelectedByStage[info.stageId] = {
+            id: info.stageId,
             name: info.stageName,
+            shortName: info.stageShort,
             color: info.stageColor,
             items: []
           };
@@ -1092,26 +1112,77 @@
       }
     }
 
-    // Montar 1 entrada do baralho para cada dia do festival que tiver conteúdo
     for (let d = 0; d < daysList.length; d++) {
       const day = daysList[d];
       const blocks = Array.isArray(itinerary[day.id]) ? itinerary[day.id] : [];
       const dayArtists = (selectedByDay[day.id] || []).slice();
 
-      const entries = [];
+      const timedEntries = [];
+      const pendingByStage = {};
+      const stageCounts = {};
       const coveredInDay = new Set();
 
-      // 1. Blocos do Roteiro deste dia (se existirem)
+      function addStageCount(stObj, qty) {
+        if (!stObj) return;
+        const n = qty || 1;
+        if (!stageCounts[stObj.id]) {
+          stageCounts[stObj.id] = {
+            id: stObj.id,
+            name: stObj.name,
+            shortName: stObj.shortName,
+            color: stObj.color,
+            count: 0
+          };
+        }
+        stageCounts[stObj.id].count += n;
+      }
+
+      function addPendingArtist(artInfo, status) {
+        if (!pendingByStage[artInfo.stageId]) {
+          pendingByStage[artInfo.stageId] = {
+            id: artInfo.stageId,
+            name: artInfo.stageName,
+            shortName: artInfo.stageShort,
+            color: artInfo.stageColor,
+            items: []
+          };
+        }
+        pendingByStage[artInfo.stageId].items.push({
+          id: artInfo.id,
+          name: artInfo.name,
+          status: status || "want"
+        });
+        addStageCount(stageMap[artInfo.stageId], 1);
+      }
+
+      // 1. Blocos do Roteiro deste dia
       for (let b = 0; b < blocks.length; b++) {
         const blk = blocks[b];
         const stObj = blk.targetType === "stage" ? stageMap[blk.targetId] : null;
+        const ids = blk.artistIds || [];
+        const isGenericPendingNote = !blk.note || blk.note.indexOf("Data confirmada") === 0 || blk.note.indexOf("Sugestão pela vibe") === 0;
+
+        // Se for um bloco de palco sem horário e sem nota personalizada, agrupa seus DJs na seção "Horário a definir" por palco
+        if (!blk.time && stObj && ids.length > 0 && isGenericPendingNote) {
+          for (let k = 0; k < ids.length; k++) {
+            const aid = ids[k];
+            if (coveredInDay.has(aid)) continue;
+            coveredInDay.add(aid);
+            const aInfo = artistMap[aid];
+            if (aInfo) {
+              addPendingArtist(aInfo, selections[aid] || "want");
+            }
+          }
+          continue;
+        }
+
         const targetLabel = stObj ? stObj.name : (ACTIVITY_LABELS[blk.targetId] || "Atividade");
+        const stageShort = stObj ? stObj.shortName : "";
         const color = stObj ? stObj.color : (ACTIVITY_COLORS[blk.targetId] || "#94a3b8");
         const when = blk.time ? blk.time : (PERIOD_LABELS[blk.period] || "Dia");
         const sortMin = blk.time ? extractTimeStartMin(blk.time) : (PERIOD_SORT_MIN[blk.period] || 900);
 
         const linkedItems = [];
-        const ids = blk.artistIds || [];
         for (let k = 0; k < ids.length; k++) {
           const aid = ids[k];
           coveredInDay.add(aid);
@@ -1126,11 +1197,16 @@
           });
         }
 
-        entries.push({
+        if (stObj) {
+          addStageCount(stObj, Math.max(1, linkedItems.length));
+        }
+
+        timedEntries.push({
           entryKind: "block",
           sortMin: sortMin,
           when: when,
           title: targetLabel,
+          stageShort: stageShort,
           color: color,
           linkedItems: linkedItems,
           note: blk.note || ""
@@ -1146,28 +1222,51 @@
       for (let a = 0; a < dayArtists.length; a++) {
         const art = dayArtists[a];
         if (coveredInDay.has(art.id)) continue;
-        const clockRange = art.startTime
-          ? (art.endTime ? art.startTime + "–" + art.endTime : art.startTime)
-          : "A definir";
-        entries.push({
-          entryKind: "artist",
-          sortMin: art.startMin,
-          when: clockRange,
-          title: art.name,
-          stageShort: art.stageShort,
-          color: art.stageColor,
-          status: art.status,
-          linkedItems: [],
-          note: ""
-        });
+        coveredInDay.add(art.id);
+
+        if (art.startTime) {
+          const clockRange = art.endTime ? (art.startTime + "–" + art.endTime) : art.startTime;
+          timedEntries.push({
+            entryKind: "artist",
+            sortMin: art.startMin,
+            when: clockRange,
+            title: art.name,
+            stageId: art.stageId,
+            stageShort: art.stageShort,
+            color: art.stageColor,
+            status: art.status,
+            linkedItems: [],
+            note: ""
+          });
+          addStageCount(stageMap[art.stageId], 1);
+        } else {
+          addPendingArtist(art, art.status);
+        }
       }
 
-      if (entries.length === 0) continue;
+      const pendingStageGroups = Object.keys(pendingByStage)
+        .map(function (stId) {
+          const g = pendingByStage[stId];
+          g.items.sort(function (a, b) { return a.name.localeCompare(b.name, "pt-BR"); });
+          return g;
+        })
+        .sort(function (a, b) { return a.name.localeCompare(b.name, "pt-BR"); });
 
-      entries.sort(function (a, b) {
+      const pendingCount = pendingStageGroups.reduce(function (acc, g) { return acc + g.items.length; }, 0);
+      const totalDayCount = timedEntries.length + pendingCount;
+      if (totalDayCount === 0) continue;
+
+      timedEntries.sort(function (a, b) {
         if (a.sortMin !== b.sortMin) return a.sortMin - b.sortMin;
         return String(a.title || "").localeCompare(String(b.title || ""), "pt-BR");
       });
+
+      const stageSummary = Object.keys(stageCounts)
+        .map(function (k) { return stageCounts[k]; })
+        .sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.name.localeCompare(b.name, "pt-BR");
+        });
 
       const daySlug = day.label.replace("/", "-") + "-" + slugAscii(day.weekday);
       deck.push({
@@ -1178,8 +1277,12 @@
         weekdayFull: WEEKDAY_FULL[day.weekday] || day.weekday.toUpperCase(),
         pillLabel: day.label + " " + day.weekday,
         filename: "up19-" + daySlug + ".png",
-        entries: entries,
-        count: entries.length
+        entries: timedEntries,
+        timedEntries: timedEntries,
+        pendingStageGroups: pendingStageGroups,
+        pendingCount: pendingCount,
+        stageSummary: stageSummary,
+        count: totalDayCount
       });
     }
 
@@ -1211,21 +1314,53 @@
   }
 
   /**
-   * Renderiza 1 card PNG de alta resolução exclusivo para um único dia do baralho.
+   * Desenha pílula de palco preenchida com cor oficial + ponto luminoso + texto em alto contraste.
+   */
+  function drawStagePill(ctx, label, color, rightX, centerY, fontSize, pillH) {
+    ctx.font = "800 " + fontSize + "px system-ui, -apple-system, sans-serif";
+    const textW = ctx.measureText(label).width;
+    const dotR = Math.max(4, Math.round(fontSize * 0.25));
+    const padL = Math.round(12 * (fontSize / 17));
+    const padR = Math.round(13 * (fontSize / 17));
+    const dotGap = Math.round(8 * (fontSize / 17));
+    const pillW = padL + dotR * 2 + dotGap + textW + padR;
+    const pillX = rightX - pillW;
+    const pillY = centerY - pillH / 2;
+
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fillStyle = hexToRgba(color, 0.24);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(color, 0.88);
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(pillX + padL + dotR, centerY, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, pillX + padL + dotR * 2 + dotGap, centerY + 0.5);
+
+    return pillW;
+  }
+
+  /**
+   * Renderiza 1 card PNG de alta resolução exclusivo para um único dia do baralho (v1.5.7):
+   * - Resumo visual de palcos no cabeçalho (pílulas coloridas).
+   * - Programação com horário em ordem cronológica com coluna de horário alinhada, selos coloridos e quebra em até 2 linhas.
+   * - Seção "⏳ HORÁRIO A DEFINIR • POR PALCO" agrupada em cartões por palco abaixo.
+   * - Destaque dourado sutil para ★ Imperdível e fontes maiores em dias leves.
    */
   function generateSingleDayCardCanvas(lineup, state, deckCard, deckIndex, deckTotal) {
-    // Se for o card "Sem data", reutiliza o visual por palco em ordem alfabética (A–Z)
     if (deckCard && deckCard.kind === "undated") {
       return generateUndatedCardCanvas(state, deckCard, deckIndex, deckTotal);
     }
 
-    let chosenRatio = "auto";
-    if (chosenRatio === "auto") {
-      chosenRatio = "9:16";
-    }
-
+    const chosenRatio = "9:16";
     const W = 1080;
-    const H = chosenRatio === "9:16" ? 1920 : 1350;
+    const H = 1920;
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
@@ -1257,11 +1392,12 @@
     ctx.stroke();
 
     const padX = 56;
+    const availW = W - padX * 2;
     const rawUser = ((state && state.userName) || "").trim();
-    const headerTop = 64;
+    const headerTop = 62;
 
     if (!deckCard) {
-      drawRoundedRect(ctx, padX, 340, W - padX * 2, 260, 24);
+      drawRoundedRect(ctx, padX, 340, availW, 260, 24);
       ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
       ctx.fill();
       ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
@@ -1296,19 +1432,65 @@
     ctx.fillStyle = "#f8fafc";
     ctx.font = "900 54px system-ui, -apple-system, sans-serif";
     const dayHeading = deckCard.dayLabel + " • " + deckCard.weekdayFull;
-    ctx.fillText(truncateText(ctx, dayHeading, W - padX * 2), padX, headerTop + 88);
+    ctx.fillText(truncateText(ctx, dayHeading, availW), padX, headerTop + 88);
 
     // Subtítulo com @handle e contagem
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 23px system-ui, -apple-system, sans-serif";
     const ownerPart = rawUser ? ("Roteiro de " + rawUser) : "Praia de Pratigi, Bahia";
-    const countPart = deckCard.count + (deckCard.count === 1 ? " item" : " itens");
-    ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, W - padX * 2), padX, headerTop + 136);
+    const countPart = deckCard.count + (deckCard.count === 1 ? " atração" : " atrações");
+    ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, availW), padX, headerTop + 134);
 
-    // Legenda compacta
+    // Resumo visual de palcos do dia (pílulas coloridas logo abaixo do subtítulo)
+    const stageSummary = deckCard.stageSummary || [];
+    let curHeaderY = headerTop + 160;
+    if (stageSummary.length > 0) {
+      let sx = padX;
+      const sumPillH = 34;
+      const sumGapX = 10;
+      const sumGapY = 10;
+      let rowsUsed = 1;
+
+      for (let i = 0; i < stageSummary.length; i++) {
+        const st = stageSummary[i];
+        const label = st.shortName + " (" + st.count + ")";
+        ctx.font = "700 17px system-ui, -apple-system, sans-serif";
+        const tw = ctx.measureText(label).width;
+        const pw = 12 + 10 + 7 + tw + 13;
+
+        if (sx > padX && sx + pw > W - padX) {
+          if (rowsUsed >= 2) break;
+          sx = padX;
+          curHeaderY += sumPillH + sumGapY;
+          rowsUsed++;
+        }
+
+        drawRoundedRect(ctx, sx, curHeaderY, pw, sumPillH, sumPillH / 2);
+        ctx.fillStyle = hexToRgba(st.color, 0.20);
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(st.color, 0.78);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx + 17, curHeaderY + sumPillH / 2, 5, 0, Math.PI * 2);
+        ctx.fillStyle = st.color;
+        ctx.fill();
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillText(label, sx + 29, curHeaderY + sumPillH / 2 + 0.5);
+
+        sx += pw + sumGapX;
+      }
+      curHeaderY += sumPillH + 14;
+    } else {
+      curHeaderY += 6;
+    }
+
+    // Legenda de prioridades
     ctx.font = "700 19px system-ui, -apple-system, sans-serif";
     let lx = padX;
-    const ly = headerTop + 174;
+    const ly = curHeaderY + 12;
     const legends = [
       { sym: "★ Imperdível", col: "#fbbf24" },
       { sym: "✓ Quero ver", col: "#34d399" },
@@ -1320,187 +1502,457 @@
       lx += ctx.measureText(legends[i].sym).width + 26;
     }
 
-    const headerH = 274;
+    const headerH = ly + 36;
     const footerH = 92;
     const availH = H - headerH - footerH;
-    const availW = W - padX * 2;
-    const entries = deckCard.entries || [];
 
-    const scales = [1.18, 1.08, 1.0, 0.92, 0.85, 0.78, 0.72, 0.66, 0.60, 0.54];
-    const colOptions = entries.length > 13 ? [1, 2] : [1];
+    const timedEntries = deckCard.timedEntries || [];
+    const pendingGroups = deckCard.pendingStageGroups || [];
+    const hasTimed = timedEntries.length > 0;
+    const hasPending = pendingGroups.length > 0;
+    const totalItems = deckCard.count || (timedEntries.length + (deckCard.pendingCount || 0));
 
-    function simulateDay(cols, scale) {
+    // Escalas maiores para dias leves (melhor leitura e menos espaço vazio)
+    const scales = totalItems <= 6
+      ? [1.26, 1.18, 1.10, 1.02, 0.94, 0.86, 0.78, 0.70, 0.62, 0.56]
+      : [1.14, 1.06, 0.98, 0.91, 0.84, 0.78, 0.72, 0.66, 0.60, 0.54];
+
+    const timedColOpts = timedEntries.length > 15 ? [1, 2] : [1];
+    const pendingColOpts = pendingGroups.length <= 1
+      ? [1]
+      : (pendingGroups.length === 2 && (deckCard.pendingCount || 0) <= 5 ? [1, 2] : [2, 1]);
+
+    function simulateDayLayout(scale, tCols, pCols) {
       const colGap = 22;
-      const rowGap = Math.round(12 * scale);
-      const colW = cols === 1 ? availW : (availW - colGap) / 2;
+      const rowGap = Math.round(13 * scale);
       const timeSize = Math.round(22 * scale);
       const titleSize = Math.round(25 * scale);
+      const titleLineH = Math.round(31 * scale);
       const subSize = Math.round(19 * scale);
-      const lineStep = Math.round(26 * scale);
-      const padV = Math.round(16 * scale);
+      const subLineH = Math.round(25 * scale);
+      const pillFontSize = Math.max(13, Math.round(17.5 * scale));
+      const pillH = Math.round(32 * scale);
+      const padV = Math.round(17 * scale);
+      const iconColW = Math.round(titleSize * 1.32);
 
-      const measured = [];
-      const colHeights = new Array(cols).fill(0);
+      let cursorY = headerH;
+      const timedPlacements = [];
+      let fixedTimeColW = 0;
+      let timedSectionHeaderY = null;
 
-      for (let i = 0; i < entries.length; i++) {
-        const en = entries[i];
-        let subLines = [];
-        let noteLines = [];
+      // ---- SEÇÃO 1: PROGRAMAÇÃO COM HORÁRIO (CRONOLÓGICA + COLUNA ALINHADA) ----
+      if (hasTimed) {
+        if (hasPending) {
+          timedSectionHeaderY = cursorY + Math.round(12 * scale);
+          cursorY += Math.round(34 * scale);
+        }
 
-        if (en.entryKind === "block") {
-          const djStr = (en.linkedItems || []).map(function (it) {
-            const sym = it.status ? (PRIORITY_SYMBOL[it.status] + " ") : "";
-            return sym + it.name + (it.time ? " (" + it.time + ")" : "");
-          }).join("  •  ");
+        const tColW = tCols === 1 ? availW : (availW - colGap) / 2;
 
-          if (djStr) {
-            ctx.font = "600 " + subSize + "px system-ui, -apple-system, sans-serif";
-            subLines = wrapLines(ctx, djStr, colW - 44, cols === 1 ? 4 : 3);
+        // Medir largura fixa da coluna de horário para alinhar 100% dos nomes dos DJs
+        ctx.font = "800 " + timeSize + "px system-ui, -apple-system, sans-serif";
+        const minRefW = ctx.measureText("00:00–00:00").width;
+        let maxClockW = 0;
+        for (let i = 0; i < timedEntries.length; i++) {
+          const w = ctx.measureText(timedEntries[i].when || "").width;
+          if (w > maxClockW) maxClockW = w;
+        }
+        fixedTimeColW = Math.max(maxClockW, timedEntries.some(function (e) { return (e.when || "").indexOf("–") !== -1; }) ? minRefW : maxClockW) + Math.round(18 * scale);
+
+        const measuredTimed = [];
+        for (let i = 0; i < timedEntries.length; i++) {
+          const en = timedEntries[i];
+          let stPillReserve = 0;
+          if (en.stageShort) {
+            ctx.font = "800 " + pillFontSize + "px system-ui, -apple-system, sans-serif";
+            const dotR = Math.max(4, Math.round(pillFontSize * 0.25));
+            const padL = Math.round(12 * (pillFontSize / 17));
+            const padR = Math.round(13 * (pillFontSize / 17));
+            const dotGap = Math.round(8 * (pillFontSize / 17));
+            stPillReserve = padL + dotR * 2 + dotGap + ctx.measureText(en.stageShort).width + padR + 18;
           }
-          if (en.note) {
-            ctx.font = "500 " + Math.max(12, Math.round(subSize * 0.92)) + "px system-ui, -apple-system, sans-serif";
-            noteLines = wrapLines(ctx, "📝 " + en.note, colW - 44, 2);
+
+          if (en.entryKind === "artist") {
+            const nameStartOffset = 24 + iconColW + fixedTimeColW;
+            const maxNameW = Math.max(120, tColW - nameStartOffset - stPillReserve - 16);
+            ctx.font = (en.status === "must" ? "800 " : "700 ") + titleSize + "px system-ui, -apple-system, sans-serif";
+            const nameLines = wrapLines(ctx, en.title, maxNameW, 2);
+            const contentH = Math.max(pillH, nameLines.length * titleLineH);
+            const cardH = contentH + padV * 2 - Math.round(4 * scale);
+            measuredTimed.push({
+              entry: en,
+              nameLines: nameLines,
+              subLines: [],
+              noteLines: [],
+              h: cardH
+            });
+          } else {
+            const titleStartOffset = 24 + fixedTimeColW;
+            const maxTitleW = Math.max(120, tColW - titleStartOffset - 22);
+            ctx.font = "800 " + titleSize + "px system-ui, -apple-system, sans-serif";
+            const titleLines = wrapLines(ctx, en.title, maxTitleW, 2);
+
+            let subLines = [];
+            let noteLines = [];
+            const djStr = (en.linkedItems || []).map(function (it) {
+              const sym = it.status ? (PRIORITY_SYMBOL[it.status] + " ") : "";
+              return sym + it.name + (it.time ? " (" + it.time + ")" : "");
+            }).join("  •  ");
+            if (djStr) {
+              ctx.font = "600 " + subSize + "px system-ui, -apple-system, sans-serif";
+              subLines = wrapLines(ctx, djStr, tColW - 44, tCols === 1 ? 4 : 3);
+            }
+            if (en.note) {
+              ctx.font = "500 " + Math.max(12, Math.round(subSize * 0.92)) + "px system-ui, -apple-system, sans-serif";
+              noteLines = wrapLines(ctx, "📝 " + en.note, tColW - 44, 2);
+            }
+            const topH = titleLines.length * titleLineH;
+            const bodyH = (subLines.length + noteLines.length) * subLineH + (subLines.length + noteLines.length > 0 ? Math.round(8 * scale) : 0);
+            const cardH = topH + bodyH + padV * 2 - Math.round(6 * scale);
+            measuredTimed.push({
+              entry: en,
+              nameLines: titleLines,
+              subLines: subLines,
+              noteLines: noteLines,
+              h: cardH
+            });
           }
         }
 
-        const topH = Math.round(34 * scale);
-        const bodyH = (subLines.length + noteLines.length) * lineStep;
-        const cardH = topH + bodyH + padV * 2 - (bodyH > 0 ? Math.round(4 * scale) : Math.round(10 * scale));
+        const tColHeights = new Array(tCols).fill(0);
+        const splitIdx = tCols === 2 ? Math.ceil(measuredTimed.length / 2) : measuredTimed.length;
+        for (let i = 0; i < measuredTimed.length; i++) {
+          const cIdx = tCols === 2 && i >= splitIdx ? 1 : 0;
+          const x = padX + cIdx * (tColW + colGap);
+          const y = cursorY + tColHeights[cIdx];
+          timedPlacements.push({ m: measuredTimed[i], x: x, y: y, w: tColW });
+          tColHeights[cIdx] += measuredTimed[i].h + rowGap;
+        }
 
-        measured.push({ entry: en, subLines: subLines, noteLines: noteLines, h: cardH });
+        const timedUsedH = Math.max.apply(null, tColHeights) - rowGap;
+        cursorY += timedUsedH;
       }
 
-      // Distribuição sequencial (coluna 1 de cima pra baixo, depois coluna 2) para manter ordem cronológica clara
-      const placements = [];
-      const splitIdx = cols === 2 ? Math.ceil(measured.length / 2) : measured.length;
-      for (let i = 0; i < measured.length; i++) {
-        const cIdx = cols === 2 && i >= splitIdx ? 1 : 0;
-        const x = padX + cIdx * (colW + colGap);
-        const y = headerH + colHeights[cIdx];
-        placements.push({ m: measured[i], x: x, y: y, w: colW });
-        colHeights[cIdx] += measured[i].h + rowGap;
+      // ---- SEÇÃO 2: HORÁRIO A DEFINIR (AGRUPADO POR PALCO) ----
+      const pendingPlacements = [];
+      let pendingHeaderY = null;
+      const pTitleSize = Math.round(23 * scale);
+      const pItemSize = Math.round(22 * scale);
+      const pItemLineH = Math.round(28 * scale);
+      const pHeadH = Math.round(48 * scale);
+      const pItemGap = Math.round(9 * scale);
+      const pCardGap = Math.round(16 * scale);
+
+      if (hasPending) {
+        if (hasTimed) {
+          cursorY += Math.round(22 * scale);
+        }
+        pendingHeaderY = cursorY + Math.round(14 * scale);
+        cursorY += Math.round(40 * scale);
+
+        const pColW = pCols === 1 ? availW : (availW - colGap) / 2;
+        const pColHeights = new Array(pCols).fill(0);
+
+        for (let gIdx = 0; gIdx < pendingGroups.length; gIdx++) {
+          const grp = pendingGroups[gIdx];
+          const measuredItems = [];
+          let bodyH = Math.round(12 * scale);
+          const maxItemTextW = Math.max(100, pColW - 26 - iconColW - 18);
+
+          for (let k = 0; k < grp.items.length; k++) {
+            const it = grp.items[k];
+            ctx.font = (it.status === "must" ? "800 " : "700 ") + pItemSize + "px system-ui, -apple-system, sans-serif";
+            const lines = wrapLines(ctx, it.name, maxItemTextW, 2);
+            const rowH = lines.length * pItemLineH + Math.round(10 * scale);
+            measuredItems.push({ item: it, lines: lines, h: rowH });
+            bodyH += rowH + pItemGap;
+          }
+          bodyH = bodyH - pItemGap + Math.round(14 * scale);
+          const cardH = pHeadH + bodyH;
+
+          // Escolher a coluna mais curta (masonry limpo)
+          let targetCol = 0;
+          for (let c = 1; c < pCols; c++) {
+            if (pColHeights[c] < pColHeights[targetCol]) targetCol = c;
+          }
+          const x = padX + targetCol * (pColW + colGap);
+          const y = cursorY + pColHeights[targetCol];
+          pendingPlacements.push({
+            group: grp,
+            items: measuredItems,
+            x: x,
+            y: y,
+            w: pColW,
+            h: cardH
+          });
+          pColHeights[targetCol] += cardH + pCardGap;
+        }
+
+        const pendingUsedH = Math.max.apply(null, pColHeights) - pCardGap;
+        cursorY += pendingUsedH;
       }
 
-      const maxUsed = Math.max.apply(null, colHeights) - rowGap;
+      const totalUsedH = cursorY - headerH;
       return {
-        fits: maxUsed <= availH,
-        maxUsed: maxUsed,
-        cols: cols,
+        fits: totalUsedH <= availH,
+        totalUsedH: totalUsedH,
         scale: scale,
+        tCols: tCols,
+        pCols: pCols,
         timeSize: timeSize,
         titleSize: titleSize,
+        titleLineH: titleLineH,
         subSize: subSize,
-        lineStep: lineStep,
+        subLineH: subLineH,
+        pillFontSize: pillFontSize,
+        pillH: pillH,
         padV: padV,
-        placements: placements
+        iconColW: iconColW,
+        fixedTimeColW: fixedTimeColW,
+        timedSectionHeaderY: timedSectionHeaderY,
+        timedPlacements: timedPlacements,
+        pendingHeaderY: pendingHeaderY,
+        pendingPlacements: pendingPlacements,
+        pTitleSize: pTitleSize,
+        pItemSize: pItemSize,
+        pItemLineH: pItemLineH,
+        pHeadH: pHeadH,
+        pItemGap: pItemGap
       };
     }
 
     let best = null;
-    for (let cIdx = 0; cIdx < colOptions.length; cIdx++) {
-      for (let sIdx = 0; sIdx < scales.length; sIdx++) {
-        if (colOptions[cIdx] === 1 && scales[sIdx] < 0.72 && colOptions.indexOf(2) !== -1) break;
-        const res = simulateDay(colOptions[cIdx], scales[sIdx]);
-        if (!best || res.maxUsed < best.maxUsed) best = res;
-        if (res.fits) {
-          best = res;
-          cIdx = colOptions.length;
-          break;
+    let foundFit = false;
+    for (let sIdx = 0; sIdx < scales.length && !foundFit; sIdx++) {
+      for (let tc = 0; tc < timedColOpts.length && !foundFit; tc++) {
+        for (let pc = 0; pc < pendingColOpts.length && !foundFit; pc++) {
+          // Evita 2 colunas em timed se escala ainda estiver confortável em 1 coluna
+          if (timedColOpts[tc] === 2 && scales[sIdx] > 0.78) continue;
+          const res = simulateDayLayout(scales[sIdx], timedColOpts[tc], pendingColOpts[pc]);
+          if (!best || res.totalUsedH < best.totalUsedH) best = res;
+          if (res.fits) {
+            best = res;
+            foundFit = true;
+          }
         }
       }
     }
 
     ctx.save();
     ctx.beginPath();
-    ctx.rect(padX - 4, headerH - 4, availW + 8, availH + 4);
+    ctx.rect(padX - 4, headerH - 4, availW + 8, availH + 6);
     ctx.clip();
 
-    for (let i = 0; i < best.placements.length; i++) {
-      const p = best.placements[i];
+    // ---- DESENHAR SEÇÃO 1: PROGRAMAÇÃO COM HORÁRIO ----
+    if (best.timedSectionHeaderY !== null) {
+      ctx.font = "800 " + Math.max(14, Math.round(16 * best.scale)) + "px system-ui, -apple-system, sans-serif";
+      ctx.fillStyle = "#6ee7b7";
+      ctx.fillText("🕒 PROGRAMAÇÃO COM HORÁRIO", padX, best.timedSectionHeaderY);
+    }
+
+    for (let i = 0; i < best.timedPlacements.length; i++) {
+      const p = best.timedPlacements[i];
       const m = p.m;
       const en = m.entry;
+      const isMust = en.entryKind === "artist" && en.status === "must";
+      const isMaybe = en.entryKind === "artist" && en.status === "maybe";
 
+      // Fundo do card com destaque dourado sutil para ★ Imperdível
       drawRoundedRect(ctx, p.x, p.y, p.w, m.h, 16);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      if (isMust) {
+        ctx.fillStyle = "rgba(30, 27, 24, 0.92)";
+        ctx.fill();
+        drawRoundedRect(ctx, p.x, p.y, p.w, m.h, 16);
+        ctx.fillStyle = "rgba(245, 158, 11, 0.10)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else if (isMaybe) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
 
-      // Barra lateral com cor oficial do palco/atividade
-      drawRoundedRect(ctx, p.x, p.y, 8, m.h, 4);
+      // Barra lateral colorida do palco (10px)
+      drawRoundedRect(ctx, p.x, p.y, 10, m.h, 5);
       ctx.fillStyle = en.color;
       ctx.fill();
 
-      const topY = p.y + best.padV + Math.round(14 * best.scale);
-
       if (en.entryKind === "artist") {
-        // Linha cronológica direta de artista selecionado
-        let curX = p.x + 22;
+        const centerY = p.y + m.h / 2;
+        const iconX = p.x + 24;
+        const timeX = iconX + best.iconColW;
+        const nameX = timeX + best.fixedTimeColW;
 
         // Símbolo prioridade
         ctx.fillStyle = PRIORITY_COLOR[en.status] || "#34d399";
         ctx.font = "900 " + best.titleSize + "px system-ui, -apple-system, sans-serif";
-        ctx.fillText(PRIORITY_SYMBOL[en.status] || "✓", curX, topY);
-        curX += Math.round(best.titleSize * 1.25);
+        ctx.fillText(PRIORITY_SYMBOL[en.status] || "✓", iconX, centerY + 1);
 
-        // Horário
-        ctx.fillStyle = "#6ee7b7";
+        // Horário em coluna fixa
+        ctx.fillStyle = isMust ? "#fde68a" : (isMaybe ? "#5eead4" : "#6ee7b7");
         ctx.font = "800 " + best.timeSize + "px system-ui, -apple-system, sans-serif";
-        ctx.fillText(en.when, curX, topY);
-        curX += ctx.measureText(en.when).width + Math.round(16 * best.scale);
+        ctx.fillText(en.when, timeX, centerY + 0.5);
 
-        // Palco à direita (pill discreta)
-        let rightLimit = p.x + p.w - 18;
+        // Selo colorido do palco à direita
         if (en.stageShort) {
-          const stFont = Math.max(12, Math.round(best.timeSize * 0.78));
-          ctx.font = "800 " + stFont + "px system-ui, -apple-system, sans-serif";
-          const stW = ctx.measureText(en.stageShort).width + 20;
-          const stH = Math.round(28 * best.scale);
-          const stX = rightLimit - stW;
-          drawRoundedRect(ctx, stX, topY - stH / 2, stW, stH, stH / 2);
-          ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
-          ctx.fill();
-          ctx.strokeStyle = en.color;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillText(en.stageShort, stX + 10, topY + 1);
-          rightLimit = stX - 12;
+          drawStagePill(ctx, en.stageShort, en.color, p.x + p.w - 16, centerY, best.pillFontSize, best.pillH);
         }
 
-        // Nome do DJ
-        ctx.fillStyle = en.status === "must" ? "#fef3c7" : "#f8fafc";
-        ctx.font = (en.status === "must" ? "800 " : "700 ") + best.titleSize + "px system-ui, -apple-system, sans-serif";
-        ctx.fillText(truncateText(ctx, en.title, rightLimit - curX), curX, topY);
+        // Nome do DJ alinhado na coluna fixa (1 ou 2 linhas)
+        ctx.fillStyle = isMust ? "#fef3c7" : (isMaybe ? "#cbd5e1" : "#f8fafc");
+        ctx.font = (isMust ? "800 " : (isMaybe ? "600 " : "700 ")) + best.titleSize + "px system-ui, -apple-system, sans-serif";
+        const totalTextH = m.nameLines.length * best.titleLineH;
+        let lineY = centerY - totalTextH / 2 + best.titleLineH / 2;
+        for (let l = 0; l < m.nameLines.length; l++) {
+          ctx.fillText(m.nameLines[l], nameX, lineY);
+          lineY += best.titleLineH;
+        }
       } else {
         // Bloco de Roteiro (horário + palco/atividade + DJs vinculados + nota)
-        let curX = p.x + 22;
+        const firstLineY = p.y + best.padV + best.titleLineH * 0.45;
+        const timeX = p.x + 24;
+        const titleX = timeX + best.fixedTimeColW;
+
         ctx.fillStyle = "#6ee7b7";
         ctx.font = "800 " + best.timeSize + "px system-ui, -apple-system, sans-serif";
-        ctx.fillText(en.when, curX, topY);
-        curX += ctx.measureText(en.when).width + Math.round(14 * best.scale);
+        ctx.fillText(en.when, timeX, firstLineY);
 
         ctx.fillStyle = "#f8fafc";
         ctx.font = "800 " + best.titleSize + "px system-ui, -apple-system, sans-serif";
-        ctx.fillText(truncateText(ctx, en.title, (p.x + p.w - 18) - curX), curX, topY);
+        let ty = firstLineY;
+        for (let l = 0; l < m.nameLines.length; l++) {
+          ctx.fillText(m.nameLines[l], titleX, ty);
+          ty += best.titleLineH;
+        }
 
-        let subY = topY + Math.round(30 * best.scale);
+        let subY = ty + Math.round(4 * best.scale);
         ctx.font = "600 " + best.subSize + "px system-ui, -apple-system, sans-serif";
         ctx.fillStyle = "#cbd5e1";
         for (let l = 0; l < m.subLines.length; l++) {
-          ctx.fillText(m.subLines[l], p.x + 22, subY);
-          subY += best.lineStep;
+          ctx.fillText(m.subLines[l], p.x + 24, subY);
+          subY += best.subLineH;
         }
 
         ctx.font = "500 " + Math.max(12, Math.round(best.subSize * 0.92)) + "px system-ui, -apple-system, sans-serif";
         ctx.fillStyle = "#94a3b8";
         for (let n = 0; n < m.noteLines.length; n++) {
-          ctx.fillText(m.noteLines[n], p.x + 22, subY);
-          subY += best.lineStep;
+          ctx.fillText(m.noteLines[n], p.x + 24, subY);
+          subY += best.subLineH;
         }
       }
     }
+
+    // ---- DESENHAR SEÇÃO 2: HORÁRIO A DEFINIR (AGRUPADO POR PALCO) ----
+    if (best.pendingHeaderY !== null) {
+      if (hasTimed) {
+        const divY = best.pendingHeaderY - Math.round(22 * best.scale);
+        ctx.beginPath();
+        ctx.moveTo(padX, divY);
+        ctx.lineTo(W - padX, divY);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.font = "800 " + Math.max(14, Math.round(16.5 * best.scale)) + "px system-ui, -apple-system, sans-serif";
+      ctx.fillStyle = "#fcd34d";
+      ctx.fillText("⏳ HORÁRIO A DEFINIR  •  POR PALCO", padX, best.pendingHeaderY);
+    }
+
+    for (let i = 0; i < best.pendingPlacements.length; i++) {
+      const p = best.pendingPlacements[i];
+      const g = p.group;
+
+      // Fundo do cartão de palco
+      drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 18);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(g.color, 0.42);
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Cabeçalho tingido na cor oficial do palco
+      ctx.save();
+      drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 18);
+      ctx.clip();
+      ctx.fillStyle = hexToRgba(g.color, 0.16);
+      ctx.fillRect(p.x, p.y, p.w, best.pHeadH);
+      ctx.restore();
+
+      // Barra lateral colorida do palco (10px)
+      drawRoundedRect(ctx, p.x, p.y, 10, p.h, 5);
+      ctx.fillStyle = g.color;
+      ctx.fill();
+
+      // Ponto + Nome do palco + contagem
+      const headCenterY = p.y + best.pHeadH * 0.52;
+      ctx.fillStyle = g.color;
+      ctx.font = "900 " + best.pTitleSize + "px system-ui, -apple-system, sans-serif";
+      ctx.fillText(truncateText(ctx, g.name.toUpperCase(), p.w - 86), p.x + 24, headCenterY);
+
+      const cTxt = String(g.items.length);
+      ctx.font = "800 " + Math.max(14, Math.round(best.pTitleSize * 0.78)) + "px system-ui, -apple-system, sans-serif";
+      const cw = ctx.measureText(cTxt).width;
+      const badgeW = cw + 18;
+      const badgeH = Math.round(26 * best.scale);
+      const badgeX = p.x + p.w - badgeW - 14;
+      drawRoundedRect(ctx, badgeX, headCenterY - badgeH / 2, badgeW, badgeH, badgeH / 2);
+      ctx.fillStyle = hexToRgba(g.color, 0.22);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(cTxt, badgeX + 9, headCenterY + 0.5);
+
+      // Divisor do cabeçalho
+      ctx.beginPath();
+      ctx.moveTo(p.x + 14, p.y + best.pHeadH);
+      ctx.lineTo(p.x + p.w - 14, p.y + best.pHeadH);
+      ctx.strokeStyle = hexToRgba(g.color, 0.25);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Artistas dentro do cartão de palco
+      let itemY = p.y + best.pHeadH + Math.round(12 * best.scale);
+      for (let k = 0; k < p.items.length; k++) {
+        const mi = p.items[k];
+        const it = mi.item;
+        const isMust = it.status === "must";
+        const isMaybe = it.status === "maybe";
+
+        if (isMust) {
+          drawRoundedRect(ctx, p.x + 18, itemY, p.w - 30, mi.h, 10);
+          ctx.fillStyle = "rgba(245, 158, 11, 0.11)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.30)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        const firstY = itemY + Math.round(5 * best.scale) + best.pItemLineH * 0.5;
+        ctx.fillStyle = PRIORITY_COLOR[it.status] || "#34d399";
+        ctx.font = "900 " + best.pItemSize + "px system-ui, -apple-system, sans-serif";
+        ctx.fillText(PRIORITY_SYMBOL[it.status] || "✓", p.x + 26, firstY + 0.5);
+
+        ctx.fillStyle = isMust ? "#fef3c7" : (isMaybe ? "#cbd5e1" : "#f8fafc");
+        ctx.font = (isMust ? "800 " : (isMaybe ? "600 " : "700 ")) + best.pItemSize + "px system-ui, -apple-system, sans-serif";
+        let lyItem = firstY;
+        for (let l = 0; l < mi.lines.length; l++) {
+          ctx.fillText(mi.lines[l], p.x + 26 + best.iconColW, lyItem);
+          lyItem += best.pItemLineH;
+        }
+
+        itemY += mi.h + best.pItemGap;
+      }
+    }
+
     ctx.restore();
 
     // Rodapé
@@ -1515,7 +1967,7 @@
     ctx.font = "600 19px system-ui, -apple-system, sans-serif";
     ctx.fillText("Monte o seu em: joaovitor57.github.io/up19-lineup", padX, H - 46);
 
-    const badgeRight = deckCard.dayLabel + "  •  " + (chosenRatio === "9:16" ? "9:16" : "4:5");
+    const badgeRight = deckCard.dayLabel + "  •  9:16";
     ctx.font = "700 18px system-ui, -apple-system, sans-serif";
     const rw = ctx.measureText(badgeRight).width;
     ctx.fillStyle = "#34d399";
@@ -1566,7 +2018,7 @@
 
     const padX = 56;
     const rawUser = ((state && state.userName) || "").trim();
-    const headerTop = 64;
+    const headerTop = 62;
 
     const stepTxt = deckTotal > 1 ? ("  •  CARD " + (deckIndex + 1) + "/" + deckTotal) : "";
     const pillText = "UNIVERSO PARALELLO #19" + stepTxt;
@@ -1592,7 +2044,22 @@
     const countPart = totalCount + (totalCount === 1 ? " atração" : " atrações") + " em " + groups.length + (groups.length === 1 ? " palco" : " palcos");
     ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, W - padX * 2), padX, headerTop + 128);
 
-    const headerH = 236;
+    // Legenda de prioridades (agora presente também no Card Sem Data!)
+    ctx.font = "700 19px system-ui, -apple-system, sans-serif";
+    let lx = padX;
+    const ly = headerTop + 164;
+    const legends = [
+      { sym: "★ Imperdível", col: "#fbbf24" },
+      { sym: "✓ Quero ver", col: "#34d399" },
+      { sym: "? Se der", col: "#38bdf8" }
+    ];
+    for (let i = 0; i < legends.length; i++) {
+      ctx.fillStyle = legends[i].col;
+      ctx.fillText(legends[i].sym, lx, ly);
+      lx += ctx.measureText(legends[i].sym).width + 26;
+    }
+
+    const headerH = 262;
     const footerH = 92;
     const layout = computeLayout(groups, W, H, headerH, footerH, padX);
     const clipBottom = H - footerH;
@@ -1608,30 +2075,44 @@
       const innerCols = p.innerCols || 1;
 
       drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 20);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.strokeStyle = hexToRgba(g.color, 0.36);
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      drawRoundedRect(ctx, p.x, p.y, 8, p.h, 4);
+      // Cabeçalho tingido na cor oficial do palco
+      ctx.save();
+      drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 20);
+      ctx.clip();
+      ctx.fillStyle = hexToRgba(g.color, 0.14);
+      ctx.fillRect(p.x, p.y, p.w, layout.headH);
+      ctx.restore();
+
+      drawRoundedRect(ctx, p.x, p.y, 9, p.h, 4.5);
       ctx.fillStyle = g.color;
       ctx.fill();
 
       ctx.fillStyle = g.color;
       ctx.font = "800 " + layout.titleSize + "px system-ui, -apple-system, sans-serif";
-      ctx.fillText(truncateText(ctx, g.name.toUpperCase(), p.w - 80), p.x + 22, p.y + layout.headH * 0.56);
+      ctx.fillText(truncateText(ctx, g.name.toUpperCase(), p.w - 84), p.x + 22, p.y + layout.headH * 0.54);
 
       const countTxt = String(g.items.length);
       ctx.font = "800 " + Math.max(14, layout.titleSize - 6) + "px system-ui, -apple-system, sans-serif";
-      ctx.fillStyle = "#94a3b8";
       const cw = ctx.measureText(countTxt).width;
-      ctx.fillText(countTxt, p.x + p.w - cw - 18, p.y + layout.headH * 0.56);
+      const bW = cw + 16;
+      const bH = Math.max(22, Math.round(layout.headH * 0.52));
+      const bX = p.x + p.w - bW - 14;
+      drawRoundedRect(ctx, bX, p.y + layout.headH * 0.54 - bH / 2, bW, bH, bH / 2);
+      ctx.fillStyle = hexToRgba(g.color, 0.22);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(countTxt, bX + 8, p.y + layout.headH * 0.54 + 0.5);
 
       ctx.beginPath();
-      ctx.moveTo(p.x + 20, p.y + layout.headH);
-      ctx.lineTo(p.x + p.w - 18, p.y + layout.headH);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.moveTo(p.x + 14, p.y + layout.headH);
+      ctx.lineTo(p.x + p.w - 14, p.y + layout.headH);
+      ctx.strokeStyle = hexToRgba(g.color, 0.24);
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -1646,6 +2127,13 @@
         const rIdx = innerCols === 1 ? k : (k % rowsPerCol);
         const rowX = p.x + 22 + cIdx * (singleColW + innerGap);
         const rowY = p.y + layout.headH + rIdx * layout.lineH + layout.lineH * 0.62;
+
+        if (item.status === "must") {
+          const hlH = Math.max(20, layout.lineH - 4);
+          drawRoundedRect(ctx, rowX - 6, rowY - hlH / 2, singleColW + 6, hlH, 8);
+          ctx.fillStyle = "rgba(245, 158, 11, 0.10)";
+          ctx.fill();
+        }
         drawArtistRow(ctx, item, rowX, rowY, singleColW - 4, layout.itemSize);
       }
     }
