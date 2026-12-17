@@ -1,12 +1,12 @@
 /**
- * Controlador principal do app Universo Paralello #19 (v1.5.9).
+ * Controlador principal do app Universo Paralello #19 (v1.5.11).
  * Carrega data/lineup.json (com fallback local), gerencia busca sem acento,
  * filtros, roteiro dinâmico por blocos, compartilhamento PNG e ciclo de vida PWA/Offline.
  */
 (function (global) {
   "use strict";
 
-  const APP_VERSION = "1.5.9";
+  const APP_VERSION = "1.5.11";
   const PRIORITY_SYMBOLS = { must: "★", want: "✓", maybe: "?" };
   const PRIORITY_LABELS = { must: "Imperdível", want: "Quero ver", maybe: "Se der" };
 
@@ -39,6 +39,7 @@
   let priorityFilter = "all"; // "all" | "selected" | "must" | "want" | "maybe"
   let searchQuery = "";
   let collapsedStages = new Set();
+  let collapsedSelectionStages = new Set();
   let undatedDrawerOpen = false;
   let dailyDeck = [];
   let activeDailyIndex = 0;
@@ -243,19 +244,28 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
+    const names = {
+      selected: "Marcados",
+      must: "★ Imperdível",
+      want: "✓ Quero ver",
+      maybe: "? Se der"
+    };
     const chip = $("activeFilterChip");
     if (chip) {
       if (priorityFilter === "all") {
         chip.classList.add("hidden");
       } else {
-        const names = {
-          selected: "Marcados",
-          must: "★ Imperdível",
-          want: "✓ Quero ver",
-          maybe: "? Se der"
-        };
         chip.textContent = "Filtro: " + (names[priorityFilter] || priorityFilter) + " ×";
         chip.classList.remove("hidden");
+      }
+    }
+    const selChip = $("selectionFilterChip");
+    if (selChip) {
+      if (priorityFilter === "all" || priorityFilter === "selected") {
+        selChip.classList.add("hidden");
+      } else {
+        selChip.textContent = "Filtro: " + (names[priorityFilter] || priorityFilter) + " ×";
+        selChip.classList.remove("hidden");
       }
     }
 
@@ -418,15 +428,20 @@
     const container = $("selectionList");
     if (!container || !lineup) return;
     const state = global.UP19Store.getState();
-    const groups = global.UP19Share.collectSelectedGroups(lineup, state.selections);
+    const allGroups = global.UP19Share.collectSelectedGroups(lineup, state.selections);
+    const hasPriorityFilter = priorityFilter === "must" || priorityFilter === "want" || priorityFilter === "maybe";
 
     const clearBtn = $("clearSelectionBtn");
     if (clearBtn) {
-      clearBtn.disabled = groups.length === 0;
-      clearBtn.style.opacity = groups.length === 0 ? "0.45" : "1";
+      clearBtn.disabled = allGroups.length === 0;
+      clearBtn.style.opacity = allGroups.length === 0 ? "0.45" : "1";
     }
 
-    if (groups.length === 0) {
+    const toolbar = $("selectionToolbar");
+    const collapseBtn = $("toggleSelectionCollapseAllBtn");
+
+    if (allGroups.length === 0) {
+      if (toolbar) toolbar.classList.add("hidden");
       container.innerHTML =
         '<div class="empty-state">' +
         "<h3>Sua seleção está vazia</h3>" +
@@ -440,19 +455,72 @@
       return;
     }
 
+    const groups = [];
+    for (let i = 0; i < allGroups.length; i++) {
+      const g = allGroups[i];
+      const filteredItems = hasPriorityFilter
+        ? g.items.filter(function (it) { return it.status === priorityFilter; })
+        : g.items;
+      if (filteredItems.length > 0) {
+        const stageObj = lineup.stages.find(function (s) { return s.name === g.name; });
+        groups.push({
+          id: stageObj ? stageObj.id : g.name,
+          name: g.name,
+          color: g.color,
+          stageObj: stageObj,
+          items: filteredItems
+        });
+      }
+    }
+
+    const showCollapseBtn = groups.length > 1;
+    if (collapseBtn) {
+      collapseBtn.classList.toggle("hidden", !showCollapseBtn);
+      if (showCollapseBtn) {
+        const allCollapsed = groups.every(function (g) { return collapsedSelectionStages.has(g.id); });
+        collapseBtn.textContent = allCollapsed ? "Expandir todos" : "Recolher todos";
+      }
+    }
+    if (toolbar) {
+      toolbar.classList.toggle("hidden", !hasPriorityFilter && !showCollapseBtn);
+    }
+
+    if (groups.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state">' +
+        "<h3>Nenhum artista neste filtro</h3>" +
+        "<p>Você não tem atrações marcadas com essa prioridade no momento.</p>" +
+        '<button type="button" class="btn btn-secondary" id="resetSelectionFilterBtn">Mostrar toda minha seleção</button>' +
+        "</div>";
+      const resetSelBtn = $("resetSelectionFilterBtn");
+      if (resetSelBtn) {
+        resetSelBtn.addEventListener("click", function () {
+          priorityFilter = "all";
+          syncStatFilterUI();
+          renderSelectionView();
+        });
+      }
+      return;
+    }
+
     let html = "";
     for (let i = 0; i < groups.length; i++) {
       const g = groups[i];
-      const stageObj = lineup.stages.find(function (s) { return s.name === g.name; });
-      html += '<section class="stage-section" style="--stage-color:' + g.color + '">';
-      html += '<div class="stage-header">';
+      const isCollapsed = collapsedSelectionStages.has(g.id);
+      html += '<section class="stage-section ' + (isCollapsed ? "is-collapsed" : "") + '" style="--stage-color:' + g.color + '">';
+      html +=
+        '<button type="button" class="stage-header stage-header-btn" data-toggle-selection-collapse="' + escapeHtml(g.id) + '" ' +
+        'aria-expanded="' + (isCollapsed ? "false" : "true") + '">';
       html += '<h2 class="stage-title">' + escapeHtml(g.name) + "</h2>";
+      html += '<span class="stage-header-right">';
       html += '<span class="stage-badge">' + g.items.length + (g.items.length === 1 ? " marcado" : " marcados") + "</span>";
-      html += "</div>";
+      html += '<span class="stage-chevron" aria-hidden="true">▾</span>';
+      html += "</span>";
+      html += "</button>";
       html += '<div class="artist-grid">';
       for (let k = 0; k < g.items.length; k++) {
         const it = g.items[k];
-        const orig = stageObj ? stageObj.artists.find(function (a) { return a.name === it.name; }) : null;
+        const orig = g.stageObj ? g.stageObj.artists.find(function (a) { return a.name === it.name; }) : null;
         if (orig) {
           html += buildArtistCardHtml(orig, it.status);
         }
@@ -1289,19 +1357,56 @@
     if (activeTab === "schedule") renderScheduleView();
   }
 
-  // ---------------- MODAL BAIXAR CARD PNG (1 ARQUIVO POR DIA + TUDO EM 1 CARD) ----------------
+  // ---------------- MODAL EXPORTAR PNG (TODOS EM 1 ARQUIVO | POR DIA | POR PALCO | POR PRIORIDADE) ----------------
+  function normalizeCardMode(mode) {
+    if (mode === "stage" || mode === "byStage" || mode === "byPriority" || mode === "daily") {
+      return mode;
+    }
+    return "daily";
+  }
+
+  function buildDeckForMode(mode, state) {
+    if (!lineup) return [];
+    if (mode === "byStage") return global.UP19Share.buildStageCardsDeck(lineup, state);
+    if (mode === "byPriority") return global.UP19Share.buildPriorityCardsDeck(lineup, state);
+    if (mode === "daily") return global.UP19Share.buildDailyCardsDeck(lineup, state);
+    return [];
+  }
+
+  function generateCardForMode(mode, state, activeCard, idx, total) {
+    if (mode === "byStage") {
+      return global.UP19Share.generateSingleStageCardCanvas(state, activeCard, idx, total);
+    }
+    if (mode === "byPriority") {
+      return global.UP19Share.generateSinglePriorityCardCanvas(state, activeCard, idx, total);
+    }
+    if (mode === "daily") {
+      return global.UP19Share.generateSingleDayCardCanvas(lineup, state, activeCard, idx, total);
+    }
+    return global.UP19Share.generateCardCanvas(lineup, state);
+  }
+
   function renderShareDayPills() {
     if (!lineup) return;
     const state = global.UP19Store.getState();
-    const isDaily = state.cardMode !== "stage";
+    const mode = normalizeCardMode(state.cardMode);
+    const isMulti = mode !== "stage";
     const wrap = $("shareDayFilterWrap");
     const container = $("shareDayPills");
     const counter = $("shareDeckCounter");
+    const heading = $("shareDeckHeading");
 
-    wrap.classList.toggle("hidden", !isDaily);
-    if (!isDaily) return;
+    wrap.classList.toggle("hidden", !isMulti);
+    if (!isMulti) return;
 
-    dailyDeck = global.UP19Share.buildDailyCardsDeck(lineup, state);
+    const headings = {
+      daily: "Arquivos gerados (1 PNG por dia)",
+      byStage: "Arquivos gerados (1 PNG por palco)",
+      byPriority: "Arquivos gerados (1 PNG por prioridade)"
+    };
+    if (heading) heading.textContent = headings[mode] || "Arquivos gerados";
+
+    dailyDeck = buildDeckForMode(mode, state);
     if (activeDailyIndex >= dailyDeck.length) activeDailyIndex = 0;
     if (activeDailyIndex < 0) activeDailyIndex = 0;
 
@@ -1322,32 +1427,32 @@
     syncAllCarousels();
   }
 
-  function updateShareActionButtons(isDaily, activeCard) {
-    const multiDaily = isDaily && dailyDeck.length > 1;
+  function updateShareActionButtons(mode, activeCard) {
+    const isMulti = mode !== "stage" && dailyDeck.length > 1;
     const batchRow = $("shareBatchRow");
     const singleBtn = $("downloadPngBtn");
     const deckNav = $("shareDeckNav");
     const useIosLabel = isIOSDevice();
 
-    batchRow.classList.toggle("hidden", !multiDaily);
-    singleBtn.classList.toggle("hidden", multiDaily);
-    deckNav.classList.toggle("hidden", !multiDaily);
+    batchRow.classList.toggle("hidden", !isMulti);
+    singleBtn.classList.toggle("hidden", isMulti);
+    deckNav.classList.toggle("hidden", !isMulti);
 
-    if (multiDaily) {
+    if (isMulti) {
       const total = dailyDeck.length;
       $("downloadAllPngBtn").textContent = useIosLabel
         ? ("📲 Salvar Todos (" + total + " PNGs)")
         : ("⬇️ Baixar Todos (" + total + " PNGs)");
       $("downloadSingleDayBtn").textContent = useIosLabel
-        ? ("📲 Só " + (activeCard ? activeCard.dayLabel : "este dia"))
-        : ("⬇️ Só " + (activeCard ? activeCard.dayLabel : "este dia"));
+        ? ("📲 Só " + (activeCard ? activeCard.dayLabel : "este"))
+        : ("⬇️ Só " + (activeCard ? activeCard.dayLabel : "este"));
       $("deckFilenameLabel").textContent = (activeDailyIndex + 1) + "/" + total + " • " + (activeCard ? activeCard.filename : "");
       $("deckPrevBtn").disabled = activeDailyIndex <= 0;
       $("deckNextBtn").disabled = activeDailyIndex >= total - 1;
-    } else if (isDaily && activeCard) {
+    } else if (mode !== "stage" && activeCard) {
       singleBtn.textContent = (useIosLabel ? "📲 Salvar " : "⬇️ Baixar ") + activeCard.dayLabel + " (PNG)";
     } else {
-      singleBtn.textContent = useIosLabel ? "📲 Salvar PNG" : "⬇️ Baixar PNG";
+      singleBtn.textContent = useIosLabel ? "📲 Salvar Arquivo PNG" : "⬇️ Baixar Arquivo PNG";
     }
   }
 
@@ -1355,23 +1460,23 @@
     if (!lineup) return;
     const seq = ++sharePreviewSeq;
     const state = global.UP19Store.getState();
-    const isDaily = state.cardMode !== "stage";
+    const mode = normalizeCardMode(state.cardMode);
 
     let result = null;
     let activeCard = null;
 
-    if (isDaily) {
-      dailyDeck = global.UP19Share.buildDailyCardsDeck(lineup, state);
+    if (mode !== "stage") {
+      dailyDeck = buildDeckForMode(mode, state);
       if (activeDailyIndex >= dailyDeck.length) activeDailyIndex = 0;
       activeCard = dailyDeck[activeDailyIndex] || null;
-      result = global.UP19Share.generateSingleDayCardCanvas(lineup, state, activeCard, activeDailyIndex, dailyDeck.length);
-      currentShareFilename = result.filename || "up19-roteiro.png";
+      result = generateCardForMode(mode, state, activeCard, activeDailyIndex, dailyDeck.length);
+      currentShareFilename = result.filename || "up19-export.png";
     } else {
       result = global.UP19Share.generateCardCanvas(lineup, state);
-      currentShareFilename = "meu-lineup-up19.png";
+      currentShareFilename = "up19-lineup-completo.png";
     }
 
-    updateShareActionButtons(isDaily, activeCard);
+    updateShareActionButtons(mode, activeCard);
 
     try {
       const blob = await canvasToBlobAsync(result.canvas);
@@ -1387,8 +1492,8 @@
       const infoEl = $("sharePreviewInfo");
       imgEl.src = currentShareBlobUrl;
       imgEl.alt = activeCard
-        ? ("Card do dia " + activeCard.dayLabel + " — Universo Paralello #19")
-        : "Card do seu line-up no Universo Paralello #19";
+        ? ("Card " + activeCard.pillLabel + " — Universo Paralello #19")
+        : "Card completo — Universo Paralello #19";
 
       const dims = result.ratio === "9:16" ? "1080×1920" : "1080×1350";
       infoEl.textContent = currentShareFilename + " • " + dims + " • Segure na imagem para salvar";
@@ -1402,7 +1507,7 @@
     const state = global.UP19Store.getState();
     $("userNameInput").value = state.userName || "";
 
-    const activeMode = state.cardMode === "stage" ? "stage" : "daily";
+    const activeMode = normalizeCardMode(state.cardMode);
     document.querySelectorAll("[data-card-mode]").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-card-mode") === activeMode);
     });
@@ -1435,21 +1540,21 @@
 
   async function handleDownloadAllDaily() {
     const state = global.UP19Store.getState();
+    const mode = normalizeCardMode(state.cardMode);
     if (!dailyDeck || dailyDeck.length === 0) {
-      showToast("Nenhum dia com atrações para salvar ainda.");
+      showToast("Nenhuma atração encontrada para exportar neste formato.");
       return;
     }
 
     const total = dailyDeck.length;
 
-    // No iOS (Safari / PWA), usa Web Share API nativa com múltiplos arquivos File para salvar direto em Fotos
     if (isIOSDevice()) {
       try {
         showToast("Preparando " + total + " imagens para salvar...");
         const files = [];
         for (let i = 0; i < total; i++) {
           const card = dailyDeck[i];
-          const res = global.UP19Share.generateSingleDayCardCanvas(lineup, state, card, i, total);
+          const res = generateCardForMode(mode, state, card, i, total);
           const blob = await canvasToBlobAsync(res.canvas);
           files.push(new File([blob], card.filename, { type: "image/png" }));
         }
@@ -1465,18 +1570,18 @@
         if (err && err.name === "AbortError") return;
         console.warn("Web Share em lote indisponível no iOS:", err);
       }
-      showToast("Toque em cada dia acima e segure o dedo na imagem para Salvar em Fotos!");
+      showToast("Toque em cada item acima e segure o dedo na imagem para Salvar em Fotos!");
       return;
     }
 
     if (isInAppBrowser()) {
-      showToast("No Instagram/WhatsApp, toque em cada dia e segure o dedo na imagem para salvar!");
+      showToast("No Instagram/WhatsApp, toque em cada item e segure o dedo na imagem para salvar!");
       return;
     }
 
     for (let i = 0; i < total; i++) {
       const card = dailyDeck[i];
-      const res = global.UP19Share.generateSingleDayCardCanvas(lineup, state, card, i, total);
+      const res = generateCardForMode(mode, state, card, i, total);
       const blob = await canvasToBlobAsync(res.canvas);
       showToast("Baixando " + (i + 1) + "/" + total + ": " + card.filename);
       triggerBlobDownload(blob, card.filename);
@@ -1484,7 +1589,7 @@
         await new Promise(function (resolve) { setTimeout(resolve, 340); });
       }
     }
-    showToast(total + " arquivos PNG baixados (1 por dia)!");
+    showToast(total + " arquivos PNG baixados!");
   }
 
   async function handleDownloadImage() {
@@ -1719,21 +1824,59 @@
       }
     });
 
-    // Stat cards clicáveis (filtro direto por prioridade)
+    // Stat cards clicáveis (filtro direto por prioridade em Palcos e Minha Seleção)
     document.querySelectorAll("[data-stat-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const targetFilter = btn.getAttribute("data-stat-filter");
-        if (priorityFilter === targetFilter && activeTab === "stages") {
+        const isFilterableTab = activeTab === "stages" || activeTab === "selection";
+        if (activeTab === "selection" && targetFilter === "selected") {
+          priorityFilter = "all";
+        } else if (priorityFilter === targetFilter && isFilterableTab) {
           priorityFilter = "all";
         } else {
           priorityFilter = targetFilter;
-          if (activeTab !== "stages") {
+          if (!isFilterableTab) {
             switchTab("stages");
           }
         }
         syncStatFilterUI();
-        renderStagesView();
+        if (activeTab === "selection") {
+          renderSelectionView();
+        } else {
+          renderStagesView();
+        }
       });
+    });
+
+    $("selectionFilterChip").addEventListener("click", function () {
+      priorityFilter = "all";
+      syncStatFilterUI();
+      renderSelectionView();
+    });
+
+    $("toggleSelectionCollapseAllBtn").addEventListener("click", function () {
+      if (!lineup) return;
+      const state = global.UP19Store.getState();
+      const allGroups = global.UP19Share.collectSelectedGroups(lineup, state.selections);
+      const hasPriorityFilter = priorityFilter === "must" || priorityFilter === "want" || priorityFilter === "maybe";
+      const visibleIds = [];
+      for (let i = 0; i < allGroups.length; i++) {
+        const g = allGroups[i];
+        const items = hasPriorityFilter
+          ? g.items.filter(function (it) { return it.status === priorityFilter; })
+          : g.items;
+        if (items.length > 0) {
+          const stObj = lineup.stages.find(function (s) { return s.name === g.name; });
+          visibleIds.push(stObj ? stObj.id : g.name);
+        }
+      }
+      const allCollapsed = visibleIds.every(function (id) { return collapsedSelectionStages.has(id); });
+      if (allCollapsed) {
+        visibleIds.forEach(function (id) { collapsedSelectionStages.delete(id); });
+      } else {
+        visibleIds.forEach(function (id) { collapsedSelectionStages.add(id); });
+      }
+      renderSelectionView();
     });
 
     $("activeFilterChip").addEventListener("click", function () {
@@ -1783,7 +1926,8 @@
 
     document.querySelectorAll("[data-card-mode]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const mode = btn.getAttribute("data-card-mode");
+        const mode = normalizeCardMode(btn.getAttribute("data-card-mode"));
+        activeDailyIndex = 0;
         global.UP19Store.setCardMode(mode);
         document.querySelectorAll("[data-card-mode]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-card-mode") === mode);
@@ -1867,7 +2011,17 @@
       }
       handleArtistClick(e);
     });
-    $("selectionList").addEventListener("click", handleArtistClick);
+    $("selectionList").addEventListener("click", function (e) {
+      const collapseBtn = e.target.closest("[data-toggle-selection-collapse]");
+      if (collapseBtn) {
+        const stId = collapseBtn.getAttribute("data-toggle-selection-collapse");
+        if (collapsedSelectionStages.has(stId)) collapsedSelectionStages.delete(stId);
+        else collapsedSelectionStages.add(stId);
+        renderSelectionView();
+        return;
+      }
+      handleArtistClick(e);
+    });
 
     // Roteiro: Toggle dias ativos (27/12 a 04/01)
     $("dayToggleRow").addEventListener("click", function (e) {

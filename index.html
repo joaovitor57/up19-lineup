@@ -197,9 +197,13 @@
       <div class="view-toolbar">
         <h2 class="view-heading">Minha Seleção</h2>
         <div class="btn-group">
-          <button type="button" id="clearSelectionBtn" class="btn btn-danger">🗑️ Limpar Seleção</button>
-          <button type="button" class="btn btn-primary" data-open-share>🖼️ Gerar Card PNG</button>
+          <button type="button" id="clearSelectionBtn" class="btn btn-danger">🗑️ Limpar</button>
+          <button type="button" class="btn btn-primary" data-open-share>🖼️ Card PNG</button>
         </div>
+      </div>
+      <div id="selectionToolbar" class="stages-toolbar selection-subbar hidden">
+        <button type="button" id="selectionFilterChip" class="filter-active-chip hidden" title="Clique para limpar o filtro"></button>
+        <button type="button" id="toggleSelectionCollapseAllBtn" class="toolbar-ghost-btn hidden">Recolher todos</button>
       </div>
       <div id="selectionList"></div>
     </section>
@@ -233,7 +237,7 @@
 
     <footer class="app-footer" aria-label="Informações da versão">
       <div class="footer-inner">
-        <span class="version-pill" id="appVersionBadge">UP Planner Ed. 19 - V: 1.5.9</span>
+        <span class="version-pill" id="appVersionBadge">UP Planner Ed. 19 - V: 1.5.11</span>
       </div>
     </footer>
   </main>
@@ -288,22 +292,24 @@
         </div>
 
         <div>
-          <span class="field-label">Formato de Exportação</span>
-          <div class="card-mode-segmented">
-            <button type="button" class="ratio-btn active" data-card-mode="daily">📅 1 Arquivo por Dia</button>
-            <button type="button" class="ratio-btn" data-card-mode="stage">🎛️ Tudo em 1 Card</button>
+          <span class="field-label">Como você quer exportar?</span>
+          <div class="export-mode-grid" role="group" aria-label="Escolher formato de exportação">
+            <button type="button" class="ratio-btn" data-card-mode="stage">📄 Todos em 1 Arquivo</button>
+            <button type="button" class="ratio-btn active" data-card-mode="daily">📅 Por Dia</button>
+            <button type="button" class="ratio-btn" data-card-mode="byStage">🎛️ Por Palco</button>
+            <button type="button" class="ratio-btn" data-card-mode="byPriority">⭐ Por Prioridade</button>
           </div>
         </div>
 
         <div id="shareDayFilterWrap" class="hidden">
           <div class="share-deck-head">
-            <span class="field-label" style="margin:0;">Arquivos gerados (1 PNG por dia)</span>
+            <span class="field-label" id="shareDeckHeading" style="margin:0;">Arquivos gerados (1 PNG por dia)</span>
             <span id="shareDeckCounter" class="deck-counter-pill">0 arquivos</span>
           </div>
           <div class="scroll-carousel" data-carousel>
-            <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar dias do card para a esquerda">‹</button>
-            <div id="shareDayPills" class="scroll-row" aria-label="Escolher dia para visualizar o card PNG"></div>
-            <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar dias do card para a direita">›</button>
+            <button type="button" class="carousel-arrow carousel-prev hidden" data-carousel-prev aria-label="Deslizar itens do export para a esquerda">‹</button>
+            <div id="shareDayPills" class="scroll-row" aria-label="Escolher arquivo para visualizar na prévia"></div>
+            <button type="button" class="carousel-arrow carousel-next hidden" data-carousel-next aria-label="Deslizar itens do export para a direita">›</button>
           </div>
         </div>
 

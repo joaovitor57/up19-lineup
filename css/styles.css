@@ -2443,3 +2443,19 @@ button.stat-card.stat-maybe.active {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* v1.5.10 — Sub-barra compacta na aba Minha Seleção */
+.selection-subbar {
+  margin-bottom: 12px;
+  justify-content: flex-end;
+}
+.selection-subbar:has(.filter-active-chip:not(.hidden)) {
+  justify-content: space-between;
+}
+
+/* v1.5.11 — Grade 2x2 para modos de exportação */
+.export-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}

@@ -148,3 +148,13 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **Web Share API nativa no iPhone/iPad:** os botões **📲 Salvar PNG** e **📲 Salvar Todos** agora abrem o menu nativo do iOS (`navigator.share({ files })`), permitindo salvar 1 ou todos os dias direto no app **Fotos** em um único toque (mantendo o download direto por `Blob URL` no Desktop e Android).
 - **Prévia mais compacta no modal (`40dvh`):** mantém o botão de salvar visível na tela do iPhone sem precisar rolar o painel.
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.9`.
+
+## Novidades da v1.5.10 (Minha Seleção com Sanfona por Palco e Filtro Superior Direto)
+- **Palcos recolhíveis na aba Minha Seleção:** toque no cabeçalho de qualquer palco para expandir/recolher os artistas selecionados, com botão compacto **Recolher todos / Expandir todos** quando houver mais de um palco.
+- **Filtro superior ativo na Minha Seleção:** os cards do topo (`Marcados`, `★ Imperdível`, `✓ Quero ver`, `? Se der`) agora filtram diretamente a aba **Minha Seleção** sem redirecionar para a aba *Palcos*, exibindo chip de filtro ativo para limpeza em 1 toque.
+- **Barra superior mais limpa:** rótulos dos botões simplificados (`🗑️ Limpar` e `🖼️ Card PNG`) e cache offline atualizado para `up19-cache-v1.5.10`.
+
+## Novidades da v1.5.11 (Escolha do Formato de Exportação: Todos, Por Dia, Por Palco ou Por Prioridade)
+- **4 modos de exportação no modal de PNG:** escolha entre **📄 Todos em 1 Arquivo**, **📅 Por Dia** (1 PNG por dia + card *Sem data*), **🎛️ Por Palco** (1 PNG por palco selecionado) ou **⭐ Por Prioridade** (*★ Imperdível*, *✓ Quero ver*, *? Se der*).
+- **Navegação e download por modo:** carrossel de itens, botões *Anterior / Próximo* e exportação individual ou em lote com nomes de arquivo descritivos (`up19-palco-...png`, `up19-imperdiveis.png`, `up19-27-12-dom.png`, `up19-lineup-completo.png`).
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.11`.

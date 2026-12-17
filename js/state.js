@@ -375,7 +375,7 @@
     },
 
     setCardMode: function (mode) {
-      if (mode === "daily" || mode === "stage") {
+      if (mode === "daily" || mode === "stage" || mode === "byStage" || mode === "byPriority") {
         state.cardMode = mode;
         persist();
       }

@@ -982,6 +982,12 @@
     "Sáb": "SÁBADO"
   };
 
+  const PRIORITY_DECK_META = [
+    { id: "must", symbol: "★", label: "Imperdível", fullTitle: "★ IMPERDÍVEIS", pillLabel: "★ Imperdível", color: "#f59e0b", fileSlug: "imperdiveis" },
+    { id: "want", symbol: "✓", label: "Quero ver", fullTitle: "✓ QUERO VER", pillLabel: "✓ Quero ver", color: "#10b981", fileSlug: "quero-ver" },
+    { id: "maybe", symbol: "?", label: "Se der", fullTitle: "? SE DER", pillLabel: "? Se der", color: "#38bdf8", fileSlug: "se-der" }
+  ];
+
   function hexToRgba(hex, alpha) {
     const clean = String(hex || "").replace("#", "").trim();
     let r = 16, g = 185, b = 129;
@@ -1029,7 +1035,7 @@
   };
 
   /**
-   * Constrói o baralho de cards "1 arquivo PNG por dia" (v1.5.7):
+   * Constrói o baralho de cards "1 arquivo PNG por dia" (v1.5.7+):
    * - Separa em cada dia:
    *   1) timedEntries: sets e blocos com horário definido em ordem cronológica.
    *   2) pendingStageGroups: atrações com data confirmada e horário a definir, agrupadas por palco.
@@ -1155,14 +1161,12 @@
         addStageCount(stageMap[artInfo.stageId], 1);
       }
 
-      // 1. Blocos do Roteiro deste dia
       for (let b = 0; b < blocks.length; b++) {
         const blk = blocks[b];
         const stObj = blk.targetType === "stage" ? stageMap[blk.targetId] : null;
         const ids = blk.artistIds || [];
         const isGenericPendingNote = !blk.note || blk.note.indexOf("Data confirmada") === 0 || blk.note.indexOf("Sugestão pela vibe") === 0;
 
-        // Se for um bloco de palco sem horário e sem nota personalizada, agrupa seus DJs na seção "Horário a definir" por palco
         if (!blk.time && stObj && ids.length > 0 && isGenericPendingNote) {
           for (let k = 0; k < ids.length; k++) {
             const aid = ids[k];
@@ -1213,7 +1217,6 @@
         });
       }
 
-      // 2. Artistas selecionados com data neste dia que ainda não estejam em um bloco
       dayArtists.sort(function (a, b) {
         if (a.startMin !== b.startMin) return a.startMin - b.startMin;
         return a.name.localeCompare(b.name, "pt-BR");
@@ -1286,7 +1289,6 @@
       });
     }
 
-    // 3. Card extra "Aguardando horários" (artistas sem data em ordem alfabética A–Z)
     const undatedGroups = Object.keys(undatedSelectedByStage)
       .map(function (stId) {
         const g = undatedSelectedByStage[stId];
@@ -1307,6 +1309,148 @@
         filename: "up19-sem-data.png",
         undatedGroups: undatedGroups,
         count: undatedTotal
+      });
+    }
+
+    return deck;
+  }
+
+  /**
+   * Constrói o baralho "1 arquivo PNG por palco selecionado" (v1.5.11).
+   */
+  function buildStageCardsDeck(lineup, state) {
+    const deck = [];
+    if (!lineup) return deck;
+    const selections = (state && state.selections) || {};
+    const daysList = lineup.days || [];
+
+    for (let i = 0; i < lineup.stages.length; i++) {
+      const st = lineup.stages[i];
+      const items = [];
+      for (let j = 0; j < st.artists.length; j++) {
+        const artist = st.artists[j];
+        const status = selections[artist.id];
+        if (!status) continue;
+        const dayIso = resolveDayIso(artist.day, daysList);
+        items.push({
+          id: artist.id,
+          name: artist.name,
+          status: status,
+          day: artist.day,
+          dayIso: dayIso,
+          shortDay: formatShortDay(artist.day, daysList),
+          startTime: artist.startTime,
+          endTime: artist.endTime,
+          startMin: parseTimeMinutes(artist.startTime)
+        });
+      }
+      if (items.length === 0) continue;
+      items.sort(compareSelectedItems);
+
+      deck.push({
+        id: st.id,
+        kind: "stage",
+        dayLabel: st.shortName,
+        stageName: st.name,
+        stageShort: st.shortName,
+        vibe: st.vibe,
+        color: st.color,
+        pillLabel: st.shortName,
+        filename: "up19-palco-" + slugAscii(st.shortName || st.name) + ".png",
+        items: items,
+        count: items.length
+      });
+    }
+
+    return deck;
+  }
+
+  /**
+   * Constrói o baralho "1 arquivo PNG por prioridade" (★ Imperdível, ✓ Quero ver, ? Se der) (v1.5.11).
+   */
+  function buildPriorityCardsDeck(lineup, state) {
+    const deck = [];
+    if (!lineup) return deck;
+    const selections = (state && state.selections) || {};
+    const daysList = lineup.days || [];
+
+    const byPrio = { must: [], want: [], maybe: [] };
+    for (let i = 0; i < lineup.stages.length; i++) {
+      const st = lineup.stages[i];
+      for (let j = 0; j < st.artists.length; j++) {
+        const artist = st.artists[j];
+        const status = selections[artist.id];
+        if (!status || !byPrio[status]) continue;
+        const dayIso = resolveDayIso(artist.day, daysList);
+        byPrio[status].push({
+          id: artist.id,
+          name: artist.name,
+          status: status,
+          stageId: st.id,
+          stageName: st.name,
+          stageShort: st.shortName,
+          stageColor: st.color,
+          day: artist.day,
+          dayIso: dayIso,
+          shortDay: formatShortDay(artist.day, daysList),
+          startTime: artist.startTime,
+          endTime: artist.endTime,
+          startMin: parseTimeMinutes(artist.startTime)
+        });
+      }
+    }
+
+    for (let pIdx = 0; pIdx < PRIORITY_DECK_META.length; pIdx++) {
+      const meta = PRIORITY_DECK_META[pIdx];
+      const list = byPrio[meta.id] || [];
+      if (list.length === 0) continue;
+
+      list.sort(function (a, b) {
+        const aHas = Boolean(a.dayIso);
+        const bHas = Boolean(b.dayIso);
+        if (aHas && !bHas) return -1;
+        if (!aHas && bHas) return 1;
+        if (aHas && bHas) {
+          if (a.dayIso !== b.dayIso) return a.dayIso < b.dayIso ? -1 : 1;
+          if (a.startMin !== b.startMin) return a.startMin - b.startMin;
+          return a.name.localeCompare(b.name, "pt-BR");
+        }
+        return a.name.localeCompare(b.name, "pt-BR");
+      });
+
+      const stageCounts = {};
+      for (let k = 0; k < list.length; k++) {
+        const it = list[k];
+        if (!stageCounts[it.stageId]) {
+          stageCounts[it.stageId] = {
+            id: it.stageId,
+            name: it.stageName,
+            shortName: it.stageShort,
+            color: it.stageColor,
+            count: 0
+          };
+        }
+        stageCounts[it.stageId].count++;
+      }
+      const stageSummary = Object.keys(stageCounts)
+        .map(function (k) { return stageCounts[k]; })
+        .sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.name.localeCompare(b.name, "pt-BR");
+        });
+
+      deck.push({
+        id: meta.id,
+        kind: "priority",
+        priorityId: meta.id,
+        dayLabel: meta.label,
+        fullTitle: meta.fullTitle,
+        pillLabel: meta.pillLabel,
+        color: meta.color,
+        filename: "up19-" + meta.fileSlug + ".png",
+        items: list,
+        stageSummary: stageSummary,
+        count: list.length
       });
     }
 
@@ -1346,8 +1490,469 @@
     return pillW;
   }
 
+  function drawStageSummaryPills(ctx, stageSummary, padX, canvasW, startY) {
+    if (!Array.isArray(stageSummary) || stageSummary.length === 0) return startY;
+    let curY = startY;
+    let sx = padX;
+    const sumPillH = 34;
+    const sumGapX = 10;
+    const sumGapY = 10;
+    let rowsUsed = 1;
+
+    for (let i = 0; i < stageSummary.length; i++) {
+      const st = stageSummary[i];
+      const label = st.shortName + " (" + st.count + ")";
+      ctx.font = "700 17px system-ui, -apple-system, sans-serif";
+      const tw = ctx.measureText(label).width;
+      const pw = 12 + 10 + 7 + tw + 13;
+
+      if (sx > padX && sx + pw > canvasW - padX) {
+        if (rowsUsed >= 2) break;
+        sx = padX;
+        curY += sumPillH + sumGapY;
+        rowsUsed++;
+      }
+
+      drawRoundedRect(ctx, sx, curY, pw, sumPillH, sumPillH / 2);
+      ctx.fillStyle = hexToRgba(st.color, 0.20);
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(st.color, 0.78);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(sx + 17, curY + sumPillH / 2, 5, 0, Math.PI * 2);
+      ctx.fillStyle = st.color;
+      ctx.fill();
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(label, sx + 29, curY + sumPillH / 2 + 0.5);
+
+      sx += pw + sumGapX;
+    }
+
+    return curY + sumPillH + 14;
+  }
+
   /**
-   * Renderiza 1 card PNG de alta resolução exclusivo para um único dia do baralho (v1.5.7):
+   * Renderiza 1 card PNG de um único palco selecionado (v1.5.11).
+   */
+  function generateSingleStageCardCanvas(state, deckCard, deckIndex, deckTotal) {
+    const items = (deckCard && deckCard.items) || [];
+    const totalCount = items.length;
+    const chosenRatio = totalCount > 24 ? "9:16" : "4:5";
+    const W = 1080;
+    const H = chosenRatio === "9:16" ? 1920 : 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#05191d");
+    bgGrad.addColorStop(0.5, "#060b14");
+    bgGrad.addColorStop(1, "#0d0919");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const stageCol = (deckCard && deckCard.color) || "#10b981";
+    const glow = ctx.createRadialGradient(160, 120, 20, 160, 120, 520);
+    glow.addColorStop(0, hexToRgba(stageCol, 0.25));
+    glow.addColorStop(1, hexToRgba(stageCol, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 32);
+    ctx.strokeStyle = hexToRgba(stageCol, 0.34);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const padX = 56;
+    const availW = W - padX * 2;
+    const rawUser = ((state && state.userName) || "").trim();
+    const headerTop = 62;
+
+    const stepTxt = deckTotal > 1 ? ("  •  PALCO " + (deckIndex + 1) + "/" + deckTotal) : "";
+    const pillText = "UNIVERSO PARALELLO #19" + stepTxt;
+    ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+    const pillW = ctx.measureText(pillText).width + 40;
+    drawRoundedRect(ctx, padX, headerTop, pillW, 40, 20);
+    ctx.fillStyle = hexToRgba(stageCol, 0.18);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(stageCol, 0.72);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.textBaseline = "middle";
+    ctx.fillText(pillText, padX + 20, headerTop + 21);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 50px system-ui, -apple-system, sans-serif";
+    ctx.fillText(truncateText(ctx, ((deckCard && deckCard.stageName) || "PALCO").toUpperCase(), availW), padX, headerTop + 86);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+    const subParts = [];
+    if (rawUser) subParts.push("Seleção de " + rawUser);
+    if (deckCard && deckCard.vibe) subParts.push(deckCard.vibe);
+    subParts.push(totalCount + (totalCount === 1 ? " marcado" : " marcados"));
+    ctx.fillText(truncateText(ctx, subParts.join("  •  "), availW), padX, headerTop + 130);
+
+    ctx.font = "700 19px system-ui, -apple-system, sans-serif";
+    let lx = padX;
+    const ly = headerTop + 166;
+    const legends = [
+      { sym: "★ Imperdível", col: "#fbbf24" },
+      { sym: "✓ Quero ver", col: "#34d399" },
+      { sym: "? Se der", col: "#38bdf8" }
+    ];
+    for (let i = 0; i < legends.length; i++) {
+      ctx.fillStyle = legends[i].col;
+      ctx.fillText(legends[i].sym, lx, ly);
+      lx += ctx.measureText(legends[i].sym).width + 26;
+    }
+
+    const headerH = 262;
+    const footerH = 92;
+    const availH = H - headerH - footerH;
+    const groupObj = {
+      name: (deckCard && deckCard.stageName) || "Palco",
+      color: stageCol,
+      items: items
+    };
+    const layout = computeLayout([groupObj], W, H, headerH, footerH, padX);
+    const p = layout.placements[0];
+    const innerCols = p.innerCols || 1;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padX - 4, headerH - 4, availW + 8, availH + 6);
+    ctx.clip();
+
+    drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 20);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(stageCol, 0.36);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, p.x, p.y, 10, p.h, 5);
+    ctx.fillStyle = stageCol;
+    ctx.fill();
+
+    ctx.fillStyle = stageCol;
+    ctx.font = "800 " + layout.titleSize + "px system-ui, -apple-system, sans-serif";
+    ctx.fillText(truncateText(ctx, groupObj.name.toUpperCase(), p.w - 84), p.x + 24, p.y + layout.headH * 0.56);
+
+    const countTxt = String(items.length);
+    ctx.font = "800 " + Math.max(14, layout.titleSize - 6) + "px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "#94a3b8";
+    const cw = ctx.measureText(countTxt).width;
+    ctx.fillText(countTxt, p.x + p.w - cw - 18, p.y + layout.headH * 0.56);
+
+    ctx.beginPath();
+    ctx.moveTo(p.x + 20, p.y + layout.headH);
+    ctx.lineTo(p.x + p.w - 18, p.y + layout.headH);
+    ctx.strokeStyle = hexToRgba(stageCol, 0.24);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const rowsPerCol = Math.ceil(items.length / innerCols);
+    const innerGap = 28;
+    const innerAreaW = p.w - 42;
+    const singleColW = innerCols === 1 ? innerAreaW : (innerAreaW - innerGap) / 2;
+
+    if (innerCols === 2) {
+      const midX = p.x + 24 + singleColW + innerGap / 2;
+      ctx.beginPath();
+      ctx.moveTo(midX, p.y + layout.headH + 10);
+      ctx.lineTo(midX, p.y + p.h - 14);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    for (let k = 0; k < items.length; k++) {
+      const item = items[k];
+      const cIdx = innerCols === 1 ? 0 : Math.floor(k / rowsPerCol);
+      const rIdx = innerCols === 1 ? k : (k % rowsPerCol);
+      const rowX = p.x + 24 + cIdx * (singleColW + innerGap);
+      const rowY = p.y + layout.headH + rIdx * layout.lineH + layout.lineH * 0.62;
+
+      if (rIdx > 0 && k > 0) {
+        const prev = items[k - 1];
+        const switchedToUndated = prev.dayIso && !item.dayIso;
+        const switchedDay = prev.dayIso && item.dayIso && prev.dayIso !== item.dayIso;
+        if (switchedToUndated || switchedDay) {
+          const sepY = p.y + layout.headH + rIdx * layout.lineH + 2;
+          ctx.beginPath();
+          ctx.moveTo(rowX, sepY);
+          ctx.lineTo(rowX + singleColW - 6, sepY);
+          ctx.strokeStyle = switchedToUndated ? "rgba(245, 158, 11, 0.28)" : "rgba(148, 163, 184, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      if (item.status === "must") {
+        const hlH = Math.max(20, layout.lineH - 4);
+        drawRoundedRect(ctx, rowX - 6, rowY - hlH / 2, singleColW + 6, hlH, 8);
+        ctx.fillStyle = "rgba(245, 158, 11, 0.10)";
+        ctx.fill();
+      }
+
+      drawArtistRow(ctx, item, rowX, rowY, singleColW - 4, layout.itemSize);
+    }
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(padX, H - footerH + 14);
+    ctx.lineTo(W - padX, H - footerH + 14);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 19px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Monte o seu em: joaovitor57.github.io/up19-lineup", padX, H - 46);
+
+    const badgeRight = (deckCard.stageShort || "PALCO").toUpperCase() + "  •  " + (chosenRatio === "9:16" ? "9:16" : "4:5");
+    ctx.font = "700 17px system-ui, -apple-system, sans-serif";
+    const rw = ctx.measureText(badgeRight).width;
+    ctx.fillStyle = stageCol;
+    ctx.fillText(badgeRight, W - padX - rw, H - 46);
+
+    return { canvas: canvas, ratio: chosenRatio, filename: deckCard.filename };
+  }
+
+  /**
+   * Renderiza 1 card PNG por tipo de prioridade (★ Imperdível, ✓ Quero ver, ? Se der) (v1.5.11).
+   */
+  function generateSinglePriorityCardCanvas(state, deckCard, deckIndex, deckTotal) {
+    const items = (deckCard && deckCard.items) || [];
+    const totalCount = items.length;
+    const chosenRatio = totalCount > 22 ? "9:16" : "4:5";
+    const W = 1080;
+    const H = chosenRatio === "9:16" ? 1920 : 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#05191d");
+    bgGrad.addColorStop(0.5, "#060b14");
+    bgGrad.addColorStop(1, "#0d0919");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const prioCol = (deckCard && deckCard.color) || "#f59e0b";
+    const glow = ctx.createRadialGradient(160, 120, 20, 160, 120, 520);
+    glow.addColorStop(0, hexToRgba(prioCol, 0.24));
+    glow.addColorStop(1, hexToRgba(prioCol, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 32);
+    ctx.strokeStyle = hexToRgba(prioCol, 0.34);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const padX = 56;
+    const availW = W - padX * 2;
+    const rawUser = ((state && state.userName) || "").trim();
+    const headerTop = 62;
+
+    const stepTxt = deckTotal > 1 ? ("  •  PRIORIDADE " + (deckIndex + 1) + "/" + deckTotal) : "";
+    const pillText = "UNIVERSO PARALELLO #19" + stepTxt;
+    ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+    const pillW = ctx.measureText(pillText).width + 40;
+    drawRoundedRect(ctx, padX, headerTop, pillW, 40, 20);
+    ctx.fillStyle = hexToRgba(prioCol, 0.18);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(prioCol, 0.72);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = prioCol;
+    ctx.textBaseline = "middle";
+    ctx.fillText(pillText, padX + 20, headerTop + 21);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 50px system-ui, -apple-system, sans-serif";
+    ctx.fillText(truncateText(ctx, (deckCard && deckCard.fullTitle) || "PRIORIDADE", availW), padX, headerTop + 86);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+    const ownerPart = rawUser ? ("Seleção de " + rawUser) : "Praia de Pratigi, Bahia";
+    const stCount = (deckCard && deckCard.stageSummary && deckCard.stageSummary.length) || 0;
+    const countPart = totalCount + (totalCount === 1 ? " atração" : " atrações") + " em " + stCount + (stCount === 1 ? " palco" : " palcos");
+    ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, availW), padX, headerTop + 130);
+
+    const headerH = drawStageSummaryPills(ctx, (deckCard && deckCard.stageSummary) || [], padX, W, headerTop + 158) + 12;
+    const footerH = 92;
+    const availH = H - headerH - footerH;
+
+    const scales = totalCount <= 7
+      ? [1.24, 1.16, 1.08, 1.00, 0.92, 0.84, 0.76, 0.68, 0.60, 0.54]
+      : [1.12, 1.04, 0.96, 0.89, 0.82, 0.76, 0.70, 0.64, 0.58, 0.52];
+    const colOpts = totalCount > 14 ? [2, 1] : [1, 2];
+
+    function simPrio(cols, scale) {
+      const colGap = 22;
+      const rowGap = Math.round(12 * scale);
+      const colW = cols === 1 ? availW : (availW - colGap) / 2;
+      const timeSize = Math.round(18 * scale);
+      const nameSize = Math.round(23 * scale);
+      const lineH = Math.round(30 * scale);
+      const pillFont = Math.max(13, Math.round(16.5 * scale));
+      const pillH = Math.round(30 * scale);
+      const padV = Math.round(14 * scale);
+
+      const measured = [];
+      const colHeights = new Array(cols).fill(0);
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        ctx.font = "800 " + pillFont + "px system-ui, -apple-system, sans-serif";
+        const stTag = it.stageShort || "";
+        const stW = stTag ? (12 + 10 + 6 + ctx.measureText(stTag).width + 13 + 12) : 0;
+        const whenStr = it.shortDay ? (it.startTime ? (it.shortDay + " " + it.startTime) : it.shortDay) : (it.startTime || "");
+        ctx.font = "700 " + timeSize + "px system-ui, -apple-system, sans-serif";
+        const whenW = whenStr ? (ctx.measureText(whenStr).width + 12) : 0;
+        const maxNameW = Math.max(110, colW - 24 - whenW - stW - 14);
+
+        ctx.font = (it.status === "must" ? "800 " : "700 ") + nameSize + "px system-ui, -apple-system, sans-serif";
+        const lines = wrapLines(ctx, it.name, maxNameW, 2);
+        const h = Math.max(pillH, lines.length * lineH) + padV * 2 - Math.round(4 * scale);
+        measured.push({ item: it, whenStr: whenStr, lines: lines, h: h });
+      }
+
+      const placements = [];
+      const splitIdx = cols === 2 ? Math.ceil(measured.length / 2) : measured.length;
+      for (let i = 0; i < measured.length; i++) {
+        const cIdx = cols === 2 && i >= splitIdx ? 1 : 0;
+        const x = padX + cIdx * (colW + colGap);
+        const y = headerH + colHeights[cIdx];
+        placements.push({ m: measured[i], x: x, y: y, w: colW });
+        colHeights[cIdx] += measured[i].h + rowGap;
+      }
+
+      const maxUsed = Math.max.apply(null, colHeights) - rowGap;
+      return {
+        fits: maxUsed <= availH,
+        maxUsed: maxUsed,
+        scale: scale,
+        timeSize: timeSize,
+        nameSize: nameSize,
+        lineH: lineH,
+        pillFont: pillFont,
+        pillH: pillH,
+        padV: padV,
+        placements: placements
+      };
+    }
+
+    let best = null;
+    for (let cIdx = 0; cIdx < colOpts.length; cIdx++) {
+      for (let sIdx = 0; sIdx < scales.length; sIdx++) {
+        const res = simPrio(colOpts[cIdx], scales[sIdx]);
+        if (!best || res.maxUsed < best.maxUsed) best = res;
+        if (res.fits) {
+          best = res;
+          cIdx = colOpts.length;
+          break;
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padX - 4, headerH - 4, availW + 8, availH + 6);
+    ctx.clip();
+
+    for (let i = 0; i < best.placements.length; i++) {
+      const p = best.placements[i];
+      const m = p.m;
+      const it = m.item;
+
+      drawRoundedRect(ctx, p.x, p.y, p.w, m.h, 15);
+      ctx.fillStyle = it.status === "must" ? "rgba(30, 27, 24, 0.90)" : "rgba(15, 23, 42, 0.85)";
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(it.stageColor || prioCol, 0.34);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawRoundedRect(ctx, p.x, p.y, 9, m.h, 4.5);
+      ctx.fillStyle = it.stageColor || prioCol;
+      ctx.fill();
+
+      const centerY = p.y + m.h / 2;
+      let curX = p.x + 22;
+
+      if (it.stageShort) {
+        ctx.font = "800 " + best.pillFont + "px system-ui, -apple-system, sans-serif";
+        const sLabel = it.stageShort;
+        const tw = ctx.measureText(sLabel).width;
+        const dotR = Math.max(4, Math.round(best.pillFont * 0.25));
+        const pw = 10 + dotR * 2 + 7 + tw + 11;
+        const ph = best.pillH;
+        drawRoundedRect(ctx, curX, centerY - ph / 2, pw, ph, ph / 2);
+        ctx.fillStyle = hexToRgba(it.stageColor, 0.22);
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(it.stageColor, 0.85);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(curX + 10 + dotR, centerY, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = it.stageColor;
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(sLabel, curX + 10 + dotR * 2 + 7, centerY + 0.5);
+        curX += pw + Math.round(12 * best.scale);
+      }
+
+      if (m.whenStr) {
+        ctx.font = "700 " + best.timeSize + "px system-ui, -apple-system, sans-serif";
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillText(m.whenStr, curX, centerY + 0.5);
+        curX += ctx.measureText(m.whenStr).width + Math.round(12 * best.scale);
+      }
+
+      ctx.fillStyle = it.status === "must" ? "#fef3c7" : "#f8fafc";
+      ctx.font = (it.status === "must" ? "800 " : "700 ") + best.nameSize + "px system-ui, -apple-system, sans-serif";
+      const totalTextH = m.lines.length * best.lineH;
+      let lineY = centerY - totalTextH / 2 + best.lineH / 2;
+      for (let l = 0; l < m.lines.length; l++) {
+        ctx.fillText(truncateText(ctx, m.lines[l], (p.x + p.w - 16) - curX), curX, lineY);
+        lineY += best.lineH;
+      }
+    }
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(padX, H - footerH + 14);
+    ctx.lineTo(W - padX, H - footerH + 14);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 19px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Monte o seu em: joaovitor57.github.io/up19-lineup", padX, H - 46);
+
+    const badgeRight = (deckCard.dayLabel || "PRIORIDADE").toUpperCase() + "  •  " + (chosenRatio === "9:16" ? "9:16" : "4:5");
+    ctx.font = "700 17px system-ui, -apple-system, sans-serif";
+    const rw = ctx.measureText(badgeRight).width;
+    ctx.fillStyle = prioCol;
+    ctx.fillText(badgeRight, W - padX - rw, H - 46);
+
+    return { canvas: canvas, ratio: chosenRatio, filename: deckCard.filename };
+  }
+
+  /**
+   * Renderiza 1 card PNG de alta resolução exclusivo para um único dia do baralho (v1.5.7+):
    * - Resumo visual de palcos no cabeçalho (pílulas coloridas).
    * - Programação com horário em ordem cronológica com coluna de horário alinhada, selos coloridos e quebra em até 2 linhas.
    * - Seção "⏳ HORÁRIO A DEFINIR • POR PALCO" agrupada em cartões por palco abaixo.
@@ -1356,6 +1961,12 @@
   function generateSingleDayCardCanvas(lineup, state, deckCard, deckIndex, deckTotal) {
     if (deckCard && deckCard.kind === "undated") {
       return generateUndatedCardCanvas(state, deckCard, deckIndex, deckTotal);
+    }
+    if (deckCard && deckCard.kind === "stage") {
+      return generateSingleStageCardCanvas(state, deckCard, deckIndex, deckTotal);
+    }
+    if (deckCard && deckCard.kind === "priority") {
+      return generateSinglePriorityCardCanvas(state, deckCard, deckIndex, deckTotal);
     }
 
     const chosenRatio = "9:16";
@@ -1366,7 +1977,6 @@
     canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // Fundo gradiente tropical noturno
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, "#05191d");
     bgGrad.addColorStop(0.5, "#060b14");
@@ -1405,15 +2015,14 @@
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "800 32px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Nenhum dia com atrações ainda", W / 2, 445);
+      ctx.fillText("Nenhuma atração encontrada neste formato", W / 2, 445);
       ctx.fillStyle = "#94a3b8";
       ctx.font = "500 22px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Marque seus DJs ou monte seu Roteiro para gerar 1 imagem por dia!", W / 2, 495);
+      ctx.fillText("Marque seus DJs ou monte seu Roteiro para exportar seus cards!", W / 2, 495);
       ctx.textAlign = "left";
       return { canvas: canvas, ratio: chosenRatio, filename: "up19-roteiro.png" };
     }
 
-    // Badge edição + posição no baralho
     const stepTxt = deckTotal > 1 ? ("  •  CARD " + (deckIndex + 1) + "/" + deckTotal) : "";
     const pillText = "UNIVERSO PARALELLO #19" + stepTxt;
     ctx.font = "700 20px system-ui, -apple-system, sans-serif";
@@ -1428,66 +2037,19 @@
     ctx.textBaseline = "middle";
     ctx.fillText(pillText, padX + 20, headerTop + 21);
 
-    // Título gigante do Dia
     ctx.fillStyle = "#f8fafc";
     ctx.font = "900 54px system-ui, -apple-system, sans-serif";
     const dayHeading = deckCard.dayLabel + " • " + deckCard.weekdayFull;
     ctx.fillText(truncateText(ctx, dayHeading, availW), padX, headerTop + 88);
 
-    // Subtítulo com @handle e contagem
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 23px system-ui, -apple-system, sans-serif";
     const ownerPart = rawUser ? ("Roteiro de " + rawUser) : "Praia de Pratigi, Bahia";
     const countPart = deckCard.count + (deckCard.count === 1 ? " atração" : " atrações");
     ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, availW), padX, headerTop + 134);
 
-    // Resumo visual de palcos do dia (pílulas coloridas logo abaixo do subtítulo)
-    const stageSummary = deckCard.stageSummary || [];
-    let curHeaderY = headerTop + 160;
-    if (stageSummary.length > 0) {
-      let sx = padX;
-      const sumPillH = 34;
-      const sumGapX = 10;
-      const sumGapY = 10;
-      let rowsUsed = 1;
+    let curHeaderY = drawStageSummaryPills(ctx, deckCard.stageSummary || [], padX, W, headerTop + 160);
 
-      for (let i = 0; i < stageSummary.length; i++) {
-        const st = stageSummary[i];
-        const label = st.shortName + " (" + st.count + ")";
-        ctx.font = "700 17px system-ui, -apple-system, sans-serif";
-        const tw = ctx.measureText(label).width;
-        const pw = 12 + 10 + 7 + tw + 13;
-
-        if (sx > padX && sx + pw > W - padX) {
-          if (rowsUsed >= 2) break;
-          sx = padX;
-          curHeaderY += sumPillH + sumGapY;
-          rowsUsed++;
-        }
-
-        drawRoundedRect(ctx, sx, curHeaderY, pw, sumPillH, sumPillH / 2);
-        ctx.fillStyle = hexToRgba(st.color, 0.20);
-        ctx.fill();
-        ctx.strokeStyle = hexToRgba(st.color, 0.78);
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(sx + 17, curHeaderY + sumPillH / 2, 5, 0, Math.PI * 2);
-        ctx.fillStyle = st.color;
-        ctx.fill();
-
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillText(label, sx + 29, curHeaderY + sumPillH / 2 + 0.5);
-
-        sx += pw + sumGapX;
-      }
-      curHeaderY += sumPillH + 14;
-    } else {
-      curHeaderY += 6;
-    }
-
-    // Legenda de prioridades
     ctx.font = "700 19px system-ui, -apple-system, sans-serif";
     let lx = padX;
     const ly = curHeaderY + 12;
@@ -1512,7 +2074,6 @@
     const hasPending = pendingGroups.length > 0;
     const totalItems = deckCard.count || (timedEntries.length + (deckCard.pendingCount || 0));
 
-    // Escalas maiores para dias leves (melhor leitura e menos espaço vazio)
     const scales = totalItems <= 6
       ? [1.26, 1.18, 1.10, 1.02, 0.94, 0.86, 0.78, 0.70, 0.62, 0.56]
       : [1.14, 1.06, 0.98, 0.91, 0.84, 0.78, 0.72, 0.66, 0.60, 0.54];
@@ -1540,7 +2101,6 @@
       let fixedTimeColW = 0;
       let timedSectionHeaderY = null;
 
-      // ---- SEÇÃO 1: PROGRAMAÇÃO COM HORÁRIO (CRONOLÓGICA + COLUNA ALINHADA) ----
       if (hasTimed) {
         if (hasPending) {
           timedSectionHeaderY = cursorY + Math.round(12 * scale);
@@ -1549,7 +2109,6 @@
 
         const tColW = tCols === 1 ? availW : (availW - colGap) / 2;
 
-        // Medir largura fixa da coluna de horário para alinhar 100% dos nomes dos DJs
         ctx.font = "800 " + timeSize + "px system-ui, -apple-system, sans-serif";
         const minRefW = ctx.measureText("00:00–00:00").width;
         let maxClockW = 0;
@@ -1633,7 +2192,6 @@
         cursorY += timedUsedH;
       }
 
-      // ---- SEÇÃO 2: HORÁRIO A DEFINIR (AGRUPADO POR PALCO) ----
       const pendingPlacements = [];
       let pendingHeaderY = null;
       const pTitleSize = Math.round(23 * scale);
@@ -1670,7 +2228,6 @@
           bodyH = bodyH - pItemGap + Math.round(14 * scale);
           const cardH = pHeadH + bodyH;
 
-          // Escolher a coluna mais curta (masonry limpo)
           let targetCol = 0;
           for (let c = 1; c < pCols; c++) {
             if (pColHeights[c] < pColHeights[targetCol]) targetCol = c;
@@ -1726,7 +2283,6 @@
     for (let sIdx = 0; sIdx < scales.length && !foundFit; sIdx++) {
       for (let tc = 0; tc < timedColOpts.length && !foundFit; tc++) {
         for (let pc = 0; pc < pendingColOpts.length && !foundFit; pc++) {
-          // Evita 2 colunas em timed se escala ainda estiver confortável em 1 coluna
           if (timedColOpts[tc] === 2 && scales[sIdx] > 0.78) continue;
           const res = simulateDayLayout(scales[sIdx], timedColOpts[tc], pendingColOpts[pc]);
           if (!best || res.totalUsedH < best.totalUsedH) best = res;
@@ -1743,7 +2299,6 @@
     ctx.rect(padX - 4, headerH - 4, availW + 8, availH + 6);
     ctx.clip();
 
-    // ---- DESENHAR SEÇÃO 1: PROGRAMAÇÃO COM HORÁRIO ----
     if (best.timedSectionHeaderY !== null) {
       ctx.font = "800 " + Math.max(14, Math.round(16 * best.scale)) + "px system-ui, -apple-system, sans-serif";
       ctx.fillStyle = "#6ee7b7";
@@ -1757,7 +2312,6 @@
       const isMust = en.entryKind === "artist" && en.status === "must";
       const isMaybe = en.entryKind === "artist" && en.status === "maybe";
 
-      // Fundo do card com destaque dourado sutil para ★ Imperdível
       drawRoundedRect(ctx, p.x, p.y, p.w, m.h, 16);
       if (isMust) {
         ctx.fillStyle = "rgba(30, 27, 24, 0.92)";
@@ -1782,7 +2336,6 @@
         ctx.stroke();
       }
 
-      // Barra lateral colorida do palco (10px)
       drawRoundedRect(ctx, p.x, p.y, 10, m.h, 5);
       ctx.fillStyle = en.color;
       ctx.fill();
@@ -1793,22 +2346,18 @@
         const timeX = iconX + best.iconColW;
         const nameX = timeX + best.fixedTimeColW;
 
-        // Símbolo prioridade
         ctx.fillStyle = PRIORITY_COLOR[en.status] || "#34d399";
         ctx.font = "900 " + best.titleSize + "px system-ui, -apple-system, sans-serif";
         ctx.fillText(PRIORITY_SYMBOL[en.status] || "✓", iconX, centerY + 1);
 
-        // Horário em coluna fixa
         ctx.fillStyle = isMust ? "#fde68a" : (isMaybe ? "#5eead4" : "#6ee7b7");
         ctx.font = "800 " + best.timeSize + "px system-ui, -apple-system, sans-serif";
         ctx.fillText(en.when, timeX, centerY + 0.5);
 
-        // Selo colorido do palco à direita
         if (en.stageShort) {
           drawStagePill(ctx, en.stageShort, en.color, p.x + p.w - 16, centerY, best.pillFontSize, best.pillH);
         }
 
-        // Nome do DJ alinhado na coluna fixa (1 ou 2 linhas)
         ctx.fillStyle = isMust ? "#fef3c7" : (isMaybe ? "#cbd5e1" : "#f8fafc");
         ctx.font = (isMust ? "800 " : (isMaybe ? "600 " : "700 ")) + best.titleSize + "px system-ui, -apple-system, sans-serif";
         const totalTextH = m.nameLines.length * best.titleLineH;
@@ -1818,7 +2367,6 @@
           lineY += best.titleLineH;
         }
       } else {
-        // Bloco de Roteiro (horário + palco/atividade + DJs vinculados + nota)
         const firstLineY = p.y + best.padV + best.titleLineH * 0.45;
         const timeX = p.x + 24;
         const titleX = timeX + best.fixedTimeColW;
@@ -1852,7 +2400,6 @@
       }
     }
 
-    // ---- DESENHAR SEÇÃO 2: HORÁRIO A DEFINIR (AGRUPADO POR PALCO) ----
     if (best.pendingHeaderY !== null) {
       if (hasTimed) {
         const divY = best.pendingHeaderY - Math.round(22 * best.scale);
@@ -1872,7 +2419,6 @@
       const p = best.pendingPlacements[i];
       const g = p.group;
 
-      // Fundo do cartão de palco
       drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 18);
       ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
       ctx.fill();
@@ -1880,7 +2426,6 @@
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Cabeçalho tingido na cor oficial do palco
       ctx.save();
       drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 18);
       ctx.clip();
@@ -1888,12 +2433,10 @@
       ctx.fillRect(p.x, p.y, p.w, best.pHeadH);
       ctx.restore();
 
-      // Barra lateral colorida do palco (10px)
       drawRoundedRect(ctx, p.x, p.y, 10, p.h, 5);
       ctx.fillStyle = g.color;
       ctx.fill();
 
-      // Ponto + Nome do palco + contagem
       const headCenterY = p.y + best.pHeadH * 0.52;
       ctx.fillStyle = g.color;
       ctx.font = "900 " + best.pTitleSize + "px system-ui, -apple-system, sans-serif";
@@ -1911,7 +2454,6 @@
       ctx.fillStyle = "#f8fafc";
       ctx.fillText(cTxt, badgeX + 9, headCenterY + 0.5);
 
-      // Divisor do cabeçalho
       ctx.beginPath();
       ctx.moveTo(p.x + 14, p.y + best.pHeadH);
       ctx.lineTo(p.x + p.w - 14, p.y + best.pHeadH);
@@ -1919,7 +2461,6 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Artistas dentro do cartão de palco
       let itemY = p.y + best.pHeadH + Math.round(12 * best.scale);
       for (let k = 0; k < p.items.length; k++) {
         const mi = p.items[k];
@@ -1955,7 +2496,6 @@
 
     ctx.restore();
 
-    // Rodapé
     ctx.beginPath();
     ctx.moveTo(padX, H - footerH + 14);
     ctx.lineTo(W - padX, H - footerH + 14);
@@ -2044,7 +2584,6 @@
     const countPart = totalCount + (totalCount === 1 ? " atração" : " atrações") + " em " + groups.length + (groups.length === 1 ? " palco" : " palcos");
     ctx.fillText(truncateText(ctx, ownerPart + "  •  " + countPart, W - padX * 2), padX, headerTop + 128);
 
-    // Legenda de prioridades (agora presente também no Card Sem Data!)
     ctx.font = "700 19px system-ui, -apple-system, sans-serif";
     let lx = padX;
     const ly = headerTop + 164;
@@ -2081,7 +2620,6 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Cabeçalho tingido na cor oficial do palco
       ctx.save();
       drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 20);
       ctx.clip();
@@ -2159,9 +2697,14 @@
     return { canvas: canvas, ratio: chosenRatio, filename: deckCard.filename };
   }
 
+
   global.UP19Share = {
     buildDailyCardsDeck: buildDailyCardsDeck,
+    buildStageCardsDeck: buildStageCardsDeck,
+    buildPriorityCardsDeck: buildPriorityCardsDeck,
     generateSingleDayCardCanvas: generateSingleDayCardCanvas,
+    generateSingleStageCardCanvas: generateSingleStageCardCanvas,
+    generateSinglePriorityCardCanvas: generateSinglePriorityCardCanvas,
     generateItineraryCardCanvas: generateItineraryCardCanvas,
     collectItineraryGroups: collectItineraryGroups,
     generateCardCanvas: generateCardCanvas,
