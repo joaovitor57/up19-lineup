@@ -138,3 +138,7 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **Seção `⏳ HORÁRIO A DEFINIR • POR PALCO`:** artistas com data confirmada e horário a definir são agrupados automaticamente em cartões coloridos por palco abaixo da programação cronológica (sem repetir `"A definir"` em todas as linhas).
 - **Quebra em até 2 linhas e destaque para `★ Imperdível`:** nomes longos (como *Sintonia 25 Anos*) não são cortados; itens `★ Imperdível` ganham fundo dourado sutil; dias com poucos itens usam fontes maiores para melhor leitura no celular.
 - **Legenda no Card `Sem data`:** incluída a legenda `★ Imperdível • ✓ Quero ver • ? Se der` e cabeçalhos coloridos por palco também no card de *Aguardando Horários (A–Z)*.
+
+## Novidades da v1.5.8 (Rodapé Centralizado e Livre do Botão Voltar ao Topo)
+- **Rodapé simplificado e centralizado:** atualizado para **`UP Planner Ed. 19 - V: 1.5.8`** centralizado horizontalmente com respiro lateral (`52px`), evitando que o botão flutuante `↑` (*Voltar ao topo*) cubra o número da versão no mobile.
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.8`.

@@ -2413,27 +2413,27 @@ button.stat-card.stat-maybe.active {
   border: 1px dashed var(--prio-must);
 }
 
-/* v1.5.2 — Rodapé discreto com versão do site */
+/* v1.5.8 — Rodapé centralizado e livre do botão Voltar ao Topo */
 .app-footer {
   margin-top: 28px;
-  padding: 16px 4px 8px;
+  padding: 16px 52px 12px;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
+  text-align: center;
 }
 
 .footer-inner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
 }
 
 .version-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  justify-content: center;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -2441,4 +2441,5 @@ button.stat-card.stat-maybe.active {
   font-size: 11.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
