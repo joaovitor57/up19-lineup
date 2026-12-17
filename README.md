@@ -1,6 +1,6 @@
 # Universo Paralello #19 — Line-up Planner (PWA)
 
-🌐 **App no ar:** https://up19-lineup.netlify.app
+🌐 **App no ar (GitHub Pages):** https://joaovitor57.github.io/up19-lineup/
 
 Aplicativo web estático, 100% offline-first e sem dependências externas (zero CDN) para montar seu roteiro nos 8 palcos do **Universo Paralello #19** (27/12/2026 a 04/01/2027, Praia de Pratigi — BA) e gerar um card PNG personalizado pronto para WhatsApp e Instagram Stories.
 
@@ -11,7 +11,7 @@ up19-lineup-app/
 ├── index.html                    # Página principal + Meta Tags Open Graph + PWA
 ├── manifest.json                 # Configuração de aplicativo instalável (PWA)
 ├── sw.js                         # Service Worker para uso 100% offline em Pratigi
-├── netlify.toml                  # Cabeçalhos de cache e segurança para Netlify
+├── .nojekyll                     # Desativa Jekyll para deploy rápido no GitHub Pages
 ├── css/
 │   └── styles.css                # CSS 100% local (Modo Noite OLED + Sol na Praia)
 ├── js/
@@ -29,19 +29,12 @@ up19-lineup-app/
     └── favicon.svg               # Favicon vetorial
 ```
 
-## Como publicar no Netlify
+## Como publicar no GitHub Pages
 
-### Opção A — Deploy contínuo com GitHub (Recomendado)
-1. Crie um repositório no GitHub (ex.: `up19-lineup-app`).
-2. Envie todos os arquivos desta pasta para a branch `main`.
-3. Acesse [app.netlify.com](https://app.netlify.com), clique em **Add new site** → **Import an existing project** → **GitHub**.
-4. Selecione o repositório. Não precisa preencher comando de build (deixe **Build command** em branco e **Publish directory** como `.`).
-5. Clique em **Deploy site**. A cada `git push` no futuro (por exemplo, quando sair o timetable), o site atualiza automaticamente em segundos.
-
-### Opção B — Arrastar e Soltar (Netlify Drop)
-1. Extraia o ZIP e arraste a pasta `up19-lineup-app` inteira para [app.netlify.com/drop](https://app.netlify.com/drop).
-
-> **Dica para Open Graph (capa do link no WhatsApp):** Depois de definir seu domínio final no Netlify (ex.: `https://up19-lineup.netlify.app`), atualize a tag `<meta property="og:image">` no `index.html` com a URL completa (`https://seu-site.netlify.app/assets/og-cover.png`) para garantir que o WhatsApp e o Facebook exibam a capa imediatamente.
+1. Envie todo o conteúdo desta pasta para a raiz da branch `main` do repositório [`joaovitor57/up19-lineup`](https://github.com/joaovitor57/up19-lineup).
+2. No GitHub, abra **Settings → Pages**.
+3. Em **Build and deployment → Source**, selecione **Deploy from a branch**, escolha **`main`** e pasta **`/ (root)`**, e clique em **Save**.
+4. Em 1–2 minutos o app estará no ar em **https://joaovitor57.github.io/up19-lineup/** — 100% livre de selos externos e pronto para uso offline (PWA).
 
 ## Como atualizar quando sair o Timetable oficial (Fase 3)
 
@@ -127,3 +120,8 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **UP Beach Club (+2 datas):** **Duvyx** (`27/12`) e **Evokings** (`01/01`), sem horário definido.
 - **Chill Out (limpeza):** removida a duplicata de **Lunaumbra** (confirmada no palco *Tropikalien* pelo showcase da Padang Records).
 - Catálogo atualizado para **126 atrações com data em 7 palcos** (536 atrações no total).
+
+## Novidades da v1.5.5 (Migração para GitHub Pages)
+- **URL oficial atualizada:** todas as meta tags Open Graph/Twitter (`index.html`), rodapés dos cards PNG (`js/share-card.js`) e links do app agora apontam para **`https://joaovitor57.github.io/up19-lineup/`**.
+- **Estrutura otimizada para GitHub Pages:** removido `netlify.toml` e incluído arquivo `.nojekyll` na raiz para publicação mais rápida e limpa, sem sobreposição de selos na barra inferior mobile.
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.5`.
