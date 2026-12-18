@@ -158,3 +158,8 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **4 modos de exportação no modal de PNG:** escolha entre **📄 Todos em 1 Arquivo**, **📅 Por Dia** (1 PNG por dia + card *Sem data*), **🎛️ Por Palco** (1 PNG por palco selecionado) ou **⭐ Por Prioridade** (*★ Imperdível*, *✓ Quero ver*, *? Se der*).
 - **Navegação e download por modo:** carrossel de itens, botões *Anterior / Próximo* e exportação individual ou em lote com nomes de arquivo descritivos (`up19-palco-...png`, `up19-imperdiveis.png`, `up19-27-12-dom.png`, `up19-lineup-completo.png`).
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.11`.
+
+## Novidades da v1.5.12 (Prévia Oficial Aplicada até 29/12)
+- **Atualização de horários até 29/12:** aplicada a leitura das capturas da prévia oficial para **27/12** (*Main Floor*, *303 Stage*, *Chill Out*, *UP Beach Club*), **28/12** (todos os 7 palcos musicais) e **29/12** (*Main Floor*, *303 Stage*, *Palco Paralello*, *Chill Out*, *Tropikalien*, *Artboat*, *UP Beach Club*).
+- **Novos nomes e ajustes:** adicionados *Higher1*, *T Cardoso*, *Ozmar*, *Blazy b2b Phaxe* e *Alok* no *Artboat* (29/12); grafias alinhadas (*Future Frequency*, *Wicked Digital*, *E.D.E.R*, *Adnan Sharif*); *Marcello Paulista* movido para `29/12` e *Victor Lou b2b Blazy* para `28/12` conforme as fotos.
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.12`.

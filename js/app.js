@@ -1,12 +1,12 @@
 /**
- * Controlador principal do app Universo Paralello #19 (v1.5.11).
+ * Controlador principal do app Universo Paralello #19 (v1.5.12).
  * Carrega data/lineup.json (com fallback local), gerencia busca sem acento,
  * filtros, roteiro dinâmico por blocos, compartilhamento PNG e ciclo de vida PWA/Offline.
  */
 (function (global) {
   "use strict";
 
-  const APP_VERSION = "1.5.11";
+  const APP_VERSION = "1.5.12";
   const PRIORITY_SYMBOLS = { must: "★", want: "✓", maybe: "?" };
   const PRIORITY_LABELS = { must: "Imperdível", want: "Quero ver", maybe: "Se der" };
 

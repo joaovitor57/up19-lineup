@@ -4,10 +4,10 @@
     "edition": "19ª Edição",
     "dates": "27/12/2026 a 04/01/2027",
     "location": "Praia de Pratigi, Bahia",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "timetableReady": true,
     "timetableStatus": "partial",
-    "timetableNote": "Main Floor com possíveis horários (72 sets • vazado, sujeito a alterações) e datas confirmadas sem horário em Palco Paralello (28), Artboat (13), UP Beach Club (10), 303 Stage (2), Tropikalien (1) e Chill Out (1). Horários exatos entram assim que a timetable oficial sair."
+    "timetableNote": "Prévia do app oficial aplicada até 29/12 (27, 28 e 29/12 com horários nos palcos exibidos; 30/12 a 04/01 mantidos com datas/horários anteriores até o envio das próximas fotos)."
   },
   "days": [
     {
@@ -78,14 +78,14 @@
           "name": "Age of Acid",
           "day": "2026-12-28",
           "startTime": "18:00",
-          "endTime": "19:30",
+          "endTime": "19:00",
           "tags": []
         },
         {
           "id": "main-floor::ajja",
           "name": "Ajja",
           "day": "2026-12-28",
-          "startTime": "22:30",
+          "startTime": "22:00",
           "endTime": "01:00",
           "tags": []
         },
@@ -133,8 +133,8 @@
           "id": "main-floor::avalon",
           "name": "Avalon",
           "day": "2026-12-28",
-          "startTime": "21:00",
-          "endTime": "22:30",
+          "startTime": "20:30",
+          "endTime": "22:00",
           "tags": []
         },
         {
@@ -157,7 +157,15 @@
           "id": "main-floor::blazy",
           "name": "Blazy",
           "day": "2026-12-29",
-          "startTime": "16:30",
+          "startTime": "16:00",
+          "endTime": "17:30",
+          "tags": []
+        },
+        {
+          "id": "main-floor::blazy-b2b-phaxe",
+          "name": "Blazy b2b Phaxe",
+          "day": "2026-12-29",
+          "startTime": "17:30",
           "endTime": "18:30",
           "tags": []
         },
@@ -261,7 +269,7 @@
           "id": "main-floor::doozie",
           "name": "Doozie",
           "day": "2026-12-27",
-          "startTime": "14:00",
+          "startTime": "14:30",
           "endTime": "16:00",
           "tags": []
         },
@@ -341,8 +349,8 @@
           "id": "main-floor::gms",
           "name": "GMS",
           "day": "2026-12-28",
-          "startTime": "19:30",
-          "endTime": "21:00",
+          "startTime": "19:00",
+          "endTime": "20:30",
           "tags": []
         },
         {
@@ -454,7 +462,7 @@
           "name": "Nevermind",
           "day": "2026-12-29",
           "startTime": "22:00",
-          "endTime": "24:00",
+          "endTime": "00:00",
           "tags": []
         },
         {
@@ -502,7 +510,7 @@
           "name": "Phaxe",
           "day": "2026-12-29",
           "startTime": "14:30",
-          "endTime": "16:30",
+          "endTime": "16:00",
           "tags": []
         },
         {
@@ -564,9 +572,9 @@
         {
           "id": "main-floor::swarup",
           "name": "Swarup",
-          "day": "2027-01-02",
-          "startTime": "21:00",
-          "endTime": "24:00",
+          "day": "2026-12-27",
+          "startTime": "13:00",
+          "endTime": "14:30",
           "tags": []
         },
         {
@@ -721,17 +729,17 @@
         {
           "id": "303-stage::1200mics-by-riktam-dj-set",
           "name": "1200Mics by Riktam (DJ Set)",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "23:30",
+          "endTime": "01:00",
           "tags": []
         },
         {
           "id": "303-stage::akantha",
           "name": "Akantha",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "06:00",
+          "endTime": "07:30",
           "tags": []
         },
         {
@@ -745,17 +753,17 @@
         {
           "id": "303-stage::amonic",
           "name": "Amonic",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "07:30",
+          "endTime": "09:00",
           "tags": []
         },
         {
           "id": "303-stage::antara",
           "name": "Antara",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "20:30",
+          "endTime": "22:00",
           "tags": []
         },
         {
@@ -793,9 +801,9 @@
         {
           "id": "303-stage::boop",
           "name": "Boop",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "13:30",
+          "endTime": "15:00",
           "tags": []
         },
         {
@@ -833,41 +841,41 @@
         {
           "id": "303-stage::dang3r",
           "name": "Dang3r",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "09:30",
+          "endTime": "11:00",
           "tags": []
         },
         {
           "id": "303-stage::dani-gehlen",
           "name": "Dani Gehlen",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "02:00",
+          "endTime": "03:30",
           "tags": []
         },
         {
           "id": "303-stage::dannmage",
           "name": "Dannmage",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "23:00",
+          "endTime": "00:30",
           "tags": []
         },
         {
           "id": "303-stage::deep-kontakt",
           "name": "Deep Kontakt",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "12:30",
+          "endTime": "14:00",
           "tags": []
         },
         {
           "id": "303-stage::deshi",
           "name": "Deshi",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "03:30",
+          "endTime": "05:00",
           "tags": []
         },
         {
@@ -897,9 +905,9 @@
         {
           "id": "303-stage::dzp",
           "name": "DZP",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "08:00",
+          "endTime": "09:30",
           "tags": []
         },
         {
@@ -937,9 +945,9 @@
         {
           "id": "303-stage::floww",
           "name": "Floww",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "18:30",
+          "endTime": "20:00",
           "tags": []
         },
         {
@@ -967,11 +975,11 @@
           "tags": []
         },
         {
-          "id": "303-stage::future-frequencies",
-          "name": "Future Frequencies",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "id": "303-stage::future-frequency",
+          "name": "Future Frequency",
+          "day": "2026-12-27",
+          "startTime": "22:00",
+          "endTime": "23:00",
           "tags": []
         },
         {
@@ -1009,9 +1017,9 @@
         {
           "id": "303-stage::ish-k",
           "name": "Ish K",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "20:30",
+          "endTime": "22:00",
           "tags": []
         },
         {
@@ -1065,9 +1073,9 @@
         {
           "id": "303-stage::ketrin",
           "name": "Ketrin",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "16:00",
+          "endTime": "17:30",
           "tags": []
         },
         {
@@ -1081,9 +1089,9 @@
         {
           "id": "303-stage::kitty",
           "name": "Kitty",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "14:30",
+          "endTime": "16:00",
           "tags": []
         },
         {
@@ -1097,9 +1105,9 @@
         {
           "id": "303-stage::lou-k",
           "name": "Lou-K",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "16:30",
+          "endTime": "18:00",
           "tags": []
         },
         {
@@ -1121,9 +1129,9 @@
         {
           "id": "303-stage::mac-is-back",
           "name": "Mac is Back",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "09:00",
+          "endTime": "10:30",
           "tags": []
         },
         {
@@ -1153,9 +1161,9 @@
         {
           "id": "303-stage::makolly",
           "name": "Makolly",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "06:30",
+          "endTime": "08:00",
           "tags": []
         },
         {
@@ -1177,17 +1185,17 @@
         {
           "id": "303-stage::max-grillo",
           "name": "Max Grillo",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "14:00",
+          "endTime": "15:30",
           "tags": []
         },
         {
           "id": "303-stage::mel-rose-vs-equalized",
           "name": "Mel Rose vs Equalized",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "12:00",
+          "endTime": "13:30",
           "tags": []
         },
         {
@@ -1209,9 +1217,9 @@
         {
           "id": "303-stage::miss-jade",
           "name": "Miss Jade",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "17:00",
+          "endTime": "18:30",
           "tags": []
         },
         {
@@ -1225,9 +1233,9 @@
         {
           "id": "303-stage::natascha",
           "name": "Natascha",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "17:30",
+          "endTime": "19:00",
           "tags": []
         },
         {
@@ -1249,33 +1257,33 @@
         {
           "id": "303-stage::nektar",
           "name": "Néktar",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "19:00",
+          "endTime": "20:30",
           "tags": []
         },
         {
           "id": "303-stage::ortiz",
           "name": "Ortiz",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "10:30",
+          "endTime": "12:00",
           "tags": []
         },
         {
           "id": "303-stage::perception",
           "name": "Perception",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "22:00",
+          "endTime": "23:30",
           "tags": []
         },
         {
           "id": "303-stage::phaxe-vs-querox",
           "name": "Phaxe vs Querox",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "19:00",
+          "endTime": "20:30",
           "tags": []
         },
         {
@@ -1409,9 +1417,9 @@
         {
           "id": "303-stage::tanka",
           "name": "Tanka",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "05:00",
+          "endTime": "06:30",
           "tags": []
         },
         {
@@ -1433,9 +1441,9 @@
         {
           "id": "303-stage::tinker",
           "name": "Tinker",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "00:30",
+          "endTime": "02:00",
           "tags": []
         },
         {
@@ -1457,17 +1465,17 @@
         {
           "id": "303-stage::wanted",
           "name": "Wanted",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "18:00",
+          "endTime": "19:00",
           "tags": []
         },
         {
           "id": "303-stage::wavesource",
           "name": "Wavesource",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "15:00",
+          "endTime": "16:30",
           "tags": []
         },
         {
@@ -1497,9 +1505,9 @@
         {
           "id": "303-stage::zahar",
           "name": "Zahar",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "15:30",
+          "endTime": "17:00",
           "tags": []
         },
         {
@@ -1513,9 +1521,9 @@
         {
           "id": "303-stage::zora",
           "name": "Zora",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "11:00",
+          "endTime": "12:30",
           "tags": []
         }
       ]
@@ -1587,17 +1595,17 @@
         {
           "id": "tropikalien::aram",
           "name": "Aram",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "20:00",
+          "endTime": "21:30",
           "tags": []
         },
         {
           "id": "tropikalien::at-work",
           "name": "At Work",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "07:30",
+          "endTime": "09:30",
           "tags": []
         },
         {
@@ -1627,41 +1635,49 @@
         {
           "id": "tropikalien::booo",
           "name": "Booo",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "13:00",
+          "endTime": "15:00",
           "tags": []
         },
         {
           "id": "tropikalien::bowser-vs-primitive",
           "name": "Bowser vs Primitive",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "21:30",
+          "endTime": "23:00",
           "tags": []
         },
         {
           "id": "tropikalien::clara",
           "name": "Clara",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "20:00",
+          "endTime": "21:30",
           "tags": []
         },
         {
           "id": "tropikalien::corubamba",
           "name": "Corubamba",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "09:30",
+          "endTime": "11:00",
+          "tags": []
+        },
+        {
+          "id": "tropikalien::d-psy",
+          "name": "D'Psy",
+          "day": "2026-12-29",
+          "startTime": "14:00",
+          "endTime": "15:30",
           "tags": []
         },
         {
           "id": "tropikalien::deshi",
           "name": "Deshi",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "06:00",
+          "endTime": "07:30",
           "tags": []
         },
         {
@@ -1675,14 +1691,6 @@
         {
           "id": "tropikalien::djohm",
           "name": "Djohm",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
-          "id": "tropikalien::d-psy",
-          "name": "D'Psy",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -1803,17 +1811,17 @@
         {
           "id": "tropikalien::junka-vs-antibs",
           "name": "Junka vs Antibs",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "15:00",
+          "endTime": "17:00",
           "tags": []
         },
         {
           "id": "tropikalien::k-freq",
           "name": "K Freq",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "02:00",
+          "endTime": "04:00",
           "tags": []
         },
         {
@@ -1827,9 +1835,9 @@
         {
           "id": "tropikalien::kamboo",
           "name": "Kamboo",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "18:30",
+          "endTime": "20:00",
           "tags": []
         },
         {
@@ -1851,17 +1859,17 @@
         {
           "id": "tropikalien::kattharzis",
           "name": "Kattharzis",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "17:00",
+          "endTime": "18:30",
           "tags": []
         },
         {
           "id": "tropikalien::khaline",
           "name": "Khaline",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "23:00",
+          "endTime": "00:30",
           "tags": []
         },
         {
@@ -1881,19 +1889,11 @@
           "tags": []
         },
         {
-          "id": "tropikalien::marginal-influence",
-          "name": "Marginal Influence",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
           "id": "tropikalien::maiko",
           "name": "Maiko",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "04:00",
+          "endTime": "06:00",
           "tags": []
         },
         {
@@ -1915,14 +1915,22 @@
         {
           "id": "tropikalien::maramba",
           "name": "Maramba",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "00:30",
+          "endTime": "02:00",
           "tags": []
         },
         {
           "id": "tropikalien::maredi-goruti",
           "name": "Maredi Goruti",
+          "day": "2026-12-28",
+          "startTime": "18:30",
+          "endTime": "20:00",
+          "tags": []
+        },
+        {
+          "id": "tropikalien::marginal-influence",
+          "name": "Marginal Influence",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -1939,9 +1947,9 @@
         {
           "id": "tropikalien::microdose",
           "name": "Microdose",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "21:30",
+          "endTime": "23:00",
           "tags": []
         },
         {
@@ -2011,9 +2019,9 @@
         {
           "id": "tropikalien::re-surge",
           "name": "Re-Surge",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "17:00",
+          "endTime": "18:30",
           "tags": []
         },
         {
@@ -2091,17 +2099,17 @@
         {
           "id": "tropikalien::vucsetics",
           "name": "Vucsetics",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "12:30",
+          "endTime": "14:00",
           "tags": []
         },
         {
           "id": "tropikalien::x-sound",
           "name": "X-Sound",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "15:30",
+          "endTime": "17:00",
           "tags": []
         },
         {
@@ -2131,9 +2139,9 @@
         {
           "id": "tropikalien::ziul-oiram",
           "name": "Ziul Oiram",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "11:00",
+          "endTime": "12:30",
           "tags": []
         }
       ]
@@ -2147,11 +2155,11 @@
       "color": "#06b6d4",
       "artists": [
         {
-          "id": "up-beach-club::adnan-shariff",
-          "name": "Adnan Shariff",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "id": "up-beach-club::adnan-sharif",
+          "name": "Adnan Sharif",
+          "day": "2026-12-29",
+          "startTime": "15:30",
+          "endTime": "17:00",
           "tags": []
         },
         {
@@ -2205,17 +2213,17 @@
         {
           "id": "up-beach-club::be",
           "name": "Be",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "11:00",
+          "endTime": "12:30",
           "tags": []
         },
         {
           "id": "up-beach-club::belisa",
           "name": "Belisa",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "16:30",
+          "endTime": "18:00",
           "tags": []
         },
         {
@@ -2237,9 +2245,9 @@
         {
           "id": "up-beach-club::caio-foglieni",
           "name": "Caio Foglieni",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "08:00",
+          "endTime": "09:30",
           "tags": []
         },
         {
@@ -2253,17 +2261,17 @@
         {
           "id": "up-beach-club::copini",
           "name": "Copini",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "16:30",
+          "endTime": "18:00",
           "tags": []
         },
         {
           "id": "up-beach-club::dj-marky",
           "name": "DJ Marky",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "17:00",
+          "endTime": "18:30",
           "tags": []
         },
         {
@@ -2278,24 +2286,24 @@
           "id": "up-beach-club::duvyx",
           "name": "Duvyx",
           "day": "2026-12-27",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "18:00",
+          "endTime": "19:30",
           "tags": []
         },
         {
-          "id": "up-beach-club::eder",
-          "name": "Eder",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "id": "up-beach-club::e-d-e-r",
+          "name": "E.D.E.R",
+          "day": "2026-12-28",
+          "startTime": "06:00",
+          "endTime": "07:30",
           "tags": []
         },
         {
           "id": "up-beach-club::etta",
           "name": "Etta",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "14:00",
+          "endTime": "15:30",
           "tags": []
         },
         {
@@ -2309,9 +2317,9 @@
         {
           "id": "up-beach-club::fel-c",
           "name": "Fel C",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "12:30",
+          "endTime": "14:00",
           "tags": []
         },
         {
@@ -2333,9 +2341,9 @@
         {
           "id": "up-beach-club::gabriel-brasil",
           "name": "Gabriel Brasil",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "13:30",
+          "endTime": "15:00",
           "tags": []
         },
         {
@@ -2360,6 +2368,14 @@
           "day": null,
           "startTime": null,
           "endTime": null,
+          "tags": []
+        },
+        {
+          "id": "up-beach-club::higher1",
+          "name": "Higher1",
+          "day": "2026-12-28",
+          "startTime": "10:30",
+          "endTime": "12:00",
           "tags": []
         },
         {
@@ -2429,9 +2445,9 @@
         {
           "id": "up-beach-club::marcello-paulista",
           "name": "Marcello Paulista",
-          "day": "2026-12-30",
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "06:30",
+          "endTime": "08:00",
           "tags": []
         },
         {
@@ -2469,17 +2485,17 @@
         {
           "id": "up-beach-club::neco",
           "name": "Neco",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "09:00",
+          "endTime": "10:30",
           "tags": []
         },
         {
           "id": "up-beach-club::neoclassic",
           "name": "Neoclassic",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "12:00",
+          "endTime": "13:30",
           "tags": []
         },
         {
@@ -2499,11 +2515,19 @@
           "tags": []
         },
         {
+          "id": "up-beach-club::ozmar",
+          "name": "Ozmar",
+          "day": "2026-12-29",
+          "startTime": "05:00",
+          "endTime": "06:30",
+          "tags": []
+        },
+        {
           "id": "up-beach-club::perote",
           "name": "Perote",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "09:30",
+          "endTime": "11:00",
           "tags": []
         },
         {
@@ -2547,6 +2571,14 @@
           "tags": []
         },
         {
+          "id": "up-beach-club::shoplift-v-o-r",
+          "name": "Shoplift (V.O.R.)",
+          "day": "2026-12-27",
+          "startTime": "15:00",
+          "endTime": "16:30",
+          "tags": []
+        },
+        {
           "id": "up-beach-club::solarce-brothers",
           "name": "Solarce Brothers",
           "day": null,
@@ -2557,9 +2589,9 @@
         {
           "id": "up-beach-club::something-else-b2b-bhaskar",
           "name": "Something Else b2b Bhaskar",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "12:00",
+          "endTime": "13:30",
           "tags": []
         },
         {
@@ -2568,6 +2600,14 @@
           "day": null,
           "startTime": null,
           "endTime": null,
+          "tags": []
+        },
+        {
+          "id": "up-beach-club::t-cardoso",
+          "name": "T Cardoso",
+          "day": "2026-12-28",
+          "startTime": "15:00",
+          "endTime": "16:30",
           "tags": []
         },
         {
@@ -2589,17 +2629,17 @@
         {
           "id": "up-beach-club::the-fellas",
           "name": "The Fellas",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "13:30",
+          "endTime": "15:00",
           "tags": []
         },
         {
           "id": "up-beach-club::thiago-haddad",
           "name": "Thiago Haddad",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "07:30",
+          "endTime": "09:00",
           "tags": []
         },
         {
@@ -2621,9 +2661,9 @@
         {
           "id": "up-beach-club::victor-lou-b2b-blazy",
           "name": "Victor Lou b2b Blazy",
-          "day": "2027-01-02",
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "18:00",
+          "endTime": "19:30",
           "tags": []
         },
         {
@@ -2661,6 +2701,14 @@
           "tags": []
         },
         {
+          "id": "artboat::alok",
+          "name": "Alok",
+          "day": "2026-12-29",
+          "startTime": "23:00",
+          "endTime": "01:00",
+          "tags": []
+        },
+        {
           "id": "artboat::ana-jones",
           "name": "Ana Jones",
           "day": null,
@@ -2695,9 +2743,9 @@
         {
           "id": "artboat::bhaskar",
           "name": "Bhaskar",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "23:00",
+          "endTime": "01:00",
           "tags": []
         },
         {
@@ -2759,17 +2807,17 @@
         {
           "id": "artboat::emanuel-satie",
           "name": "Emanuel Satie",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "20:00",
+          "endTime": "21:30",
           "tags": []
         },
         {
           "id": "artboat::facundo-mohrr",
           "name": "Facundo Mohrr",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "21:30",
+          "endTime": "23:00",
           "tags": []
         },
         {
@@ -2783,9 +2831,9 @@
         {
           "id": "artboat::greggio",
           "name": "Greggio",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "05:00",
+          "endTime": "07:00",
           "tags": []
         },
         {
@@ -2807,9 +2855,9 @@
         {
           "id": "artboat::kamilo-sanclemente",
           "name": "Kamilo Sanclemente",
-          "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "19:00",
+          "endTime": "21:00",
           "tags": []
         },
         {
@@ -2856,8 +2904,8 @@
           "id": "artboat::no-one-knows",
           "name": "No One Knows",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "17:00",
+          "endTime": "18:30",
           "tags": []
         },
         {
@@ -2879,9 +2927,9 @@
         {
           "id": "artboat::ranger-trucco",
           "name": "Ranger Trucco",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "01:00",
+          "endTime": "03:00",
           "tags": []
         },
         {
@@ -2919,25 +2967,25 @@
         {
           "id": "artboat::tonaco",
           "name": "Tonaco",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "17:00",
+          "endTime": "19:00",
           "tags": []
         },
         {
           "id": "artboat::unfazed",
           "name": "Unfazed",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "18:30",
+          "endTime": "20:00",
           "tags": []
         },
         {
           "id": "artboat::victor-lou",
           "name": "Victor Lou",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "03:00",
+          "endTime": "05:00",
           "tags": []
         },
         {
@@ -2952,8 +3000,8 @@
           "id": "artboat::zac",
           "name": "Zac",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "21:00",
+          "endTime": "23:00",
           "tags": []
         }
       ]
@@ -3034,8 +3082,8 @@
           "id": "palco-paralello::georgia",
           "name": "Geórgia",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "15:00",
+          "endTime": "16:00",
           "tags": []
         },
         {
@@ -3050,8 +3098,8 @@
           "id": "palco-paralello::kira",
           "name": "Kirá",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "15:30",
+          "endTime": "17:30",
           "tags": []
         },
         {
@@ -3066,8 +3114,8 @@
           "id": "palco-paralello::mad-professor",
           "name": "Mad Professor",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "20:00",
+          "endTime": "22:00",
           "tags": []
         },
         {
@@ -3090,16 +3138,16 @@
           "id": "palco-paralello::marina-peralta",
           "name": "Marina Peralta",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "16:00",
+          "endTime": "17:30",
           "tags": []
         },
         {
           "id": "palco-paralello::mato-seco",
           "name": "Mato Seco",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "17:30",
+          "endTime": "19:30",
           "tags": []
         },
         {
@@ -3114,16 +3162,24 @@
           "id": "palco-paralello::nacao-zumbi",
           "name": "Nação Zumbi",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "19:00",
+          "endTime": "21:00",
           "tags": []
         },
         {
           "id": "palco-paralello::primeira-pedra",
           "name": "Primeira Pedra",
-          "day": "2026-12-29",
+          "day": null,
           "startTime": null,
           "endTime": null,
+          "tags": []
+        },
+        {
+          "id": "palco-paralello::primeira-pedra-doentes-do-amor",
+          "name": "Primeira Pedra / Doentes do Amor",
+          "day": "2026-12-29",
+          "startTime": "21:00",
+          "endTime": "23:00",
           "tags": []
         },
         {
@@ -3146,22 +3202,22 @@
           "id": "palco-paralello::roca-nova",
           "name": "Roça Nova",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "17:30",
+          "endTime": "19:00",
           "tags": []
         },
         {
           "id": "palco-paralello::savana-mistica",
           "name": "Savana Mística",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "14:30",
+          "endTime": "15:00",
           "tags": []
         },
         {
           "id": "palco-paralello::selecta-vitrola",
           "name": "Selecta Vitrola",
-          "day": "2026-12-28",
+          "day": null,
           "startTime": null,
           "endTime": null,
           "tags": []
@@ -3183,11 +3239,11 @@
           "tags": []
         },
         {
-          "id": "palco-paralello::wicked-digital-sounds",
-          "name": "Wicked Digital Sounds",
+          "id": "palco-paralello::wicked-digital",
+          "name": "Wicked Digital",
           "day": "2026-12-28",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "19:30",
+          "endTime": "20:00",
           "tags": []
         },
         {
@@ -3210,8 +3266,8 @@
       "color": "#ec4899",
       "artists": [
         {
-          "id": "chill-out::atzk",
-          "name": "Ätzøk",
+          "id": "chill-out::alucine",
+          "name": "Alucine",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -3220,14 +3276,6 @@
         {
           "id": "chill-out::ale-fonseca-roberto-grande-live-session",
           "name": "Alê Fonseca + Roberto “Grande” Live Session",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
-          "id": "chill-out::alucine",
-          "name": "Alucine",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -3252,17 +3300,17 @@
         {
           "id": "chill-out::b4bi",
           "name": "B4bi",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "20:30",
+          "endTime": "22:00",
           "tags": []
         },
         {
           "id": "chill-out::bauretz",
           "name": "Bauretz",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "17:30",
+          "endTime": "19:00",
           "tags": []
         },
         {
@@ -3276,9 +3324,9 @@
         {
           "id": "chill-out::brainkiss",
           "name": "Brainkiss",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "06:00",
+          "endTime": "07:30",
           "tags": []
         },
         {
@@ -3292,17 +3340,17 @@
         {
           "id": "chill-out::dj-bela",
           "name": "DJ Bela",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "23:30",
+          "endTime": "01:00",
           "tags": []
         },
         {
           "id": "chill-out::dj-gabao",
           "name": "DJ Gabão",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "19:00",
+          "endTime": "20:30",
           "tags": []
         },
         {
@@ -3332,9 +3380,9 @@
         {
           "id": "chill-out::dj-mamacita",
           "name": "DJ Mamacita",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "04:30",
+          "endTime": "06:00",
           "tags": []
         },
         {
@@ -3364,9 +3412,9 @@
         {
           "id": "chill-out::ekanta-fernanda-pistelli",
           "name": "Ekanta & Fernanda Pistelli",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "09:30",
+          "endTime": "11:00",
           "tags": []
         },
         {
@@ -3380,9 +3428,9 @@
         {
           "id": "chill-out::evapora",
           "name": "Evapora",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "16:00",
+          "endTime": "17:30",
           "tags": []
         },
         {
@@ -3404,33 +3452,33 @@
         {
           "id": "chill-out::fred-drummond-sound-healing",
           "name": "Fred Drummond (Sound Healing)",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "05:00",
+          "endTime": "06:30",
           "tags": []
         },
         {
           "id": "chill-out::freelion-live",
-          "name": "Freelion (Live)",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "name": "Freelion Live",
+          "day": "2026-12-28",
+          "startTime": "22:00",
+          "endTime": "23:30",
           "tags": []
         },
         {
           "id": "chill-out::furmigadub",
           "name": "Furmigadub",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "22:00",
+          "endTime": "23:30",
           "tags": []
         },
         {
           "id": "chill-out::guilas",
           "name": "Guilas",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "01:00",
+          "endTime": "02:30",
           "tags": []
         },
         {
@@ -3468,9 +3516,9 @@
         {
           "id": "chill-out::joao-nogueira",
           "name": "João Nogueira",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "07:30",
+          "endTime": "09:00",
           "tags": []
         },
         {
@@ -3506,19 +3554,19 @@
           "tags": []
         },
         {
-          "id": "chill-out::leparme",
-          "name": "Lêparmê",
+          "id": "chill-out::letricia",
+          "name": "Letricia",
           "day": null,
           "startTime": null,
           "endTime": null,
           "tags": []
         },
         {
-          "id": "chill-out::letricia",
-          "name": "Letricia",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "id": "chill-out::letricia-live",
+          "name": "Letricia Live",
+          "day": "2026-12-29",
+          "startTime": "02:30",
+          "endTime": "03:30",
           "tags": []
         },
         {
@@ -3532,9 +3580,9 @@
         {
           "id": "chill-out::loro-vudu",
           "name": "Loro Vudu",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-27",
+          "startTime": "22:00",
+          "endTime": "23:30",
           "tags": []
         },
         {
@@ -3554,6 +3602,14 @@
           "tags": []
         },
         {
+          "id": "chill-out::leparme",
+          "name": "Lêparmê",
+          "day": null,
+          "startTime": null,
+          "endTime": null,
+          "tags": []
+        },
+        {
           "id": "chill-out::mabui",
           "name": "Mabui",
           "day": null,
@@ -3564,9 +3620,9 @@
         {
           "id": "chill-out::mano-santana",
           "name": "Mano Santana",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "03:30",
+          "endTime": "05:00",
           "tags": []
         },
         {
@@ -3620,9 +3676,9 @@
         {
           "id": "chill-out::negana",
           "name": "Negana",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "12:30",
+          "endTime": "14:00",
           "tags": []
         },
         {
@@ -3637,8 +3693,8 @@
           "id": "chill-out::ota-blind",
           "name": "Ota Blind",
           "day": "2026-12-29",
-          "startTime": null,
-          "endTime": null,
+          "startTime": "08:00",
+          "endTime": "09:30",
           "tags": []
         },
         {
@@ -3724,17 +3780,17 @@
         {
           "id": "chill-out::sereia-sampleada",
           "name": "Sereia Sampleada",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "06:30",
+          "endTime": "08:00",
           "tags": []
         },
         {
           "id": "chill-out::sevak-ravi",
           "name": "Sevak Ravi",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "11:30",
+          "endTime": "12:30",
           "tags": []
         },
         {
@@ -3748,9 +3804,9 @@
         {
           "id": "chill-out::swarup",
           "name": "Swarup",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "10:30",
+          "endTime": "11:30",
           "tags": []
         },
         {
@@ -3764,17 +3820,17 @@
         {
           "id": "chill-out::tecnoplanta",
           "name": "Tecnoplanta",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-29",
+          "startTime": "11:00",
+          "endTime": "12:30",
           "tags": []
         },
         {
           "id": "chill-out::tigas",
           "name": "Tigas",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "day": "2026-12-28",
+          "startTime": "09:00",
+          "endTime": "10:30",
           "tags": []
         },
         {
@@ -3786,19 +3842,19 @@
           "tags": []
         },
         {
-          "id": "chill-out::xama-santosha",
-          "name": "Xamã & Santosha",
+          "id": "chill-out::x-former-in-dub",
+          "name": "X-Former in Dub",
           "day": null,
           "startTime": null,
           "endTime": null,
           "tags": []
         },
         {
-          "id": "chill-out::x-former-in-dub",
-          "name": "X-Former in Dub",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
+          "id": "chill-out::xama-santosha",
+          "name": "Xamã & Santosha",
+          "day": "2026-12-28",
+          "startTime": "02:30",
+          "endTime": "04:30",
           "tags": []
         },
         {
@@ -3815,6 +3871,14 @@
           "day": null,
           "startTime": null,
           "endTime": null,
+          "tags": []
+        },
+        {
+          "id": "chill-out::atzk",
+          "name": "Ätzøk",
+          "day": "2026-12-27",
+          "startTime": "23:30",
+          "endTime": "01:00",
           "tags": []
         }
       ]
@@ -3884,16 +3948,16 @@
           "tags": []
         },
         {
-          "id": "circulou::beah-pinheiro",
-          "name": "Beáh Pinheiro",
+          "id": "circulou::ben-hur-pereira",
+          "name": "Ben Hur Pereira",
           "day": null,
           "startTime": null,
           "endTime": null,
           "tags": []
         },
         {
-          "id": "circulou::ben-hur-pereira",
-          "name": "Ben Hur Pereira",
+          "id": "circulou::beah-pinheiro",
+          "name": "Beáh Pinheiro",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -4132,6 +4196,14 @@
           "tags": []
         },
         {
+          "id": "circulou::instituto-alpha",
+          "name": "Instituto Alpha",
+          "day": null,
+          "startTime": null,
+          "endTime": null,
+          "tags": []
+        },
+        {
           "id": "circulou::isabel-cristina-correia-oliveira",
           "name": "Isabel Cristina Correia Oliveira",
           "day": null,
@@ -4142,14 +4214,6 @@
         {
           "id": "circulou::isabella-lohane",
           "name": "Isabella Lohane",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
-          "id": "circulou::instituto-alpha",
-          "name": "Instituto Alpha",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -4172,6 +4236,14 @@
           "tags": []
         },
         {
+          "id": "circulou::juliano-cenci",
+          "name": "Juliano Cenci",
+          "day": null,
+          "startTime": null,
+          "endTime": null,
+          "tags": []
+        },
+        {
           "id": "circulou::julia-costa",
           "name": "Júlia Costa",
           "day": null,
@@ -4182,14 +4254,6 @@
         {
           "id": "circulou::julia-rossatti",
           "name": "Júlia Rossatti",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
-          "id": "circulou::juliano-cenci",
-          "name": "Juliano Cenci",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -4260,14 +4324,6 @@
           "tags": []
         },
         {
-          "id": "circulou::maira-brum-costa",
-          "name": "Maíra Brum Costa",
-          "day": null,
-          "startTime": null,
-          "endTime": null,
-          "tags": []
-        },
-        {
           "id": "circulou::maite-lima",
           "name": "Maitê Lima",
           "day": null,
@@ -4276,16 +4332,16 @@
           "tags": []
         },
         {
-          "id": "circulou::mapu-huni-kuin",
-          "name": "Mapu Huni Kuin",
+          "id": "circulou::mangue-atlantico-aline-leao",
+          "name": "Mangue Atlântico Aline Leão",
           "day": null,
           "startTime": null,
           "endTime": null,
           "tags": []
         },
         {
-          "id": "circulou::mangue-atlantico-aline-leao",
-          "name": "Mangue Atlântico Aline Leão",
+          "id": "circulou::mapu-huni-kuin",
+          "name": "Mapu Huni Kuin",
           "day": null,
           "startTime": null,
           "endTime": null,
@@ -4310,6 +4366,14 @@
         {
           "id": "circulou::mayara-alves",
           "name": "Mayara Alves",
+          "day": null,
+          "startTime": null,
+          "endTime": null,
+          "tags": []
+        },
+        {
+          "id": "circulou::maira-brum-costa",
+          "name": "Maíra Brum Costa",
           "day": null,
           "startTime": null,
           "endTime": null,

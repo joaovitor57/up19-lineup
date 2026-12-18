@@ -3,7 +3,7 @@
  * Garante funcionamento 100% offline na Praia de Pratigi após o primeiro acesso.
  * Sempre que atualizar o lineup ou o código, incremente CACHE_VERSION.
  */
-const CACHE_VERSION = "up19-cache-v1.5.11";
+const CACHE_VERSION = "up19-cache-v1.5.12";
 const APP_SHELL = [
   "./",
   "./index.html",
