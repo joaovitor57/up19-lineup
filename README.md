@@ -172,3 +172,9 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 ## Novidades da v1.5.14 (Merge Oficial texto.txt + Preservação de Itens Fora do Vazamento)
 - **Base oficial aplicada:** 459 slots de `texto.txt` sincronizados nos 7 palcos musicais, com preservação explícita dos artistas que não constam no arquivo oficial (marcados com tag `vazado/catalogo`).
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.14`.
+
+## Novidades da v1.5.15 (Correção Completa de `LINEUP.txt` — 02/01, Sets Repetidos, Términos e Deduplicação)
+- **Dia `02/01 Sáb` restaurado (`2027-01-02`):** corrigidos os 61 sets de sábado que estavam agrupados por engano em `01/01` (`2027-01-01`).
+- **Atrações repetidas no mesmo palco preservadas:** restaurados os 2ºs sets de **Swarup** (*Main Floor* `27/12 13:00` e `02/01 21:00`), **Fernanda Pistelli** (*Main Floor* `31/12 14:30` e `22:00`) e **Catan Cotie** (*Chill Out* `02/01 03:00` e `03/01 06:30`), além de correção na aba *Minha Seleção* para exibir cada horário pelo `id` único.
+- **Términos (`endTime`) e intervalos ajustados:** términos automáticos calculados apenas entre sets contínuos (`<= 150 min`, incluindo viradas de meia-noite), removendo durações irreais de 4h–19h em fechamentos de pista/intervalos e atualizando `scheduleExtras` do *Main Floor*.
+- **Deduplicação e fallback sincronizado:** unificadas grafias duplicadas (*Future Frequency*, *E.D.E.R*, *Adnan Sharif*, *Wicked Digital*, *Shoplift (v.o.r.)*, *Letricia Live*) com migração automática de IDs salvos no `localStorage`, sincronização de `data/local-preview-fallback.js` e cache offline `up19-cache-v1.5.15`.

@@ -16,6 +16,53 @@
     "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"
   ];
 
+  // Migração de IDs antigos deduplicados na v1.5.15 para preservar seleções salvas
+  const LEGACY_ID_MAP = {
+    "303-stage::future-frequency": "303-stage::future-frequencies",
+    "up-beach-club::adnan-sharif": "up-beach-club::adnan-shariff",
+    "up-beach-club::e-d-e-r": "up-beach-club::eder",
+    "palco-paralello::wicked-digital": "palco-paralello::wicked-digital-sounds",
+    "up-beach-club::shoplift": "up-beach-club::shoplift-v-o-r",
+    "chill-out::letricia": "chill-out::letricia-live"
+  };
+
+  const PRIO_RANK = { must: 0, want: 1, maybe: 2 };
+
+  function migrateSelectionsIds(rawSel) {
+    const out = {};
+    if (!rawSel || typeof rawSel !== "object") return out;
+    const keys = Object.keys(rawSel);
+    for (let i = 0; i < keys.length; i++) {
+      const oldId = keys[i];
+      const status = rawSel[oldId];
+      if (!status) continue;
+      const targetId = LEGACY_ID_MAP[oldId] || oldId;
+      if (!out[targetId] || (PRIO_RANK[status] ?? 9) < (PRIO_RANK[out[targetId]] ?? 9)) {
+        out[targetId] = status;
+      }
+    }
+    return out;
+  }
+
+  function migrateItineraryIds(rawItin) {
+    const out = {};
+    if (!rawItin || typeof rawItin !== "object") return out;
+    const days = Object.keys(rawItin);
+    for (let i = 0; i < days.length; i++) {
+      const dayId = days[i];
+      const list = rawItin[dayId];
+      if (!Array.isArray(list)) continue;
+      out[dayId] = list.map(function (blk) {
+        if (!blk || !Array.isArray(blk.artistIds)) return blk;
+        const nextIds = Array.from(new Set(blk.artistIds.map(function (id) {
+          return LEGACY_ID_MAP[id] || id;
+        })));
+        return Object.assign({}, blk, { artistIds: nextIds });
+      });
+    }
+    return out;
+  }
+
   // Minuto representativo quando o bloco não tem horário exato digitado
   const PERIOD_FALLBACK_MIN = {
     manha: 540,     // 09:00
@@ -109,13 +156,14 @@
   function loadState() {
     const savedV3 = safeParse(localStorage.getItem(STORAGE_KEY));
     if (savedV3 && savedV3.version === STATE_VERSION) {
+      const validCardModes = ["daily", "stage", "byStage", "byPriority"];
       return Object.assign(createEmptyState(), savedV3, {
         ratioMode: "auto",
         stageSortMode: savedV3.stageSortMode === "time" ? "time" : "alpha",
-        cardMode: savedV3.cardMode === "stage" ? "stage" : "daily",
-        selections: savedV3.selections && typeof savedV3.selections === "object" ? savedV3.selections : {},
+        cardMode: validCardModes.indexOf(savedV3.cardMode) !== -1 ? savedV3.cardMode : "daily",
+        selections: migrateSelectionsIds(savedV3.selections),
         activeDays: Array.isArray(savedV3.activeDays) && savedV3.activeDays.length > 0 ? savedV3.activeDays : DEFAULT_DAYS.slice(),
-        itinerary: savedV3.itinerary && typeof savedV3.itinerary === "object" ? savedV3.itinerary : {}
+        itinerary: migrateItineraryIds(savedV3.itinerary)
       });
     }
 
@@ -127,7 +175,7 @@
       fresh.theme = savedV2.theme === "sunlight" ? "sunlight" : "oled";
       fresh.ratioMode = (savedV2.ratioMode === "4:5" || savedV2.ratioMode === "9:16") ? savedV2.ratioMode : "auto";
       if (savedV2.selections && typeof savedV2.selections === "object") {
-        fresh.selections = savedV2.selections;
+        fresh.selections = migrateSelectionsIds(savedV2.selections);
       }
       if (savedV2.schedule && typeof savedV2.schedule === "object") {
         fresh.itinerary = migrateOldScheduleToItinerary(savedV2.schedule);
@@ -138,7 +186,7 @@
     const legacySelections = safeParse(localStorage.getItem("up19_selections"));
     const legacySchedule = safeParse(localStorage.getItem("up19_schedule"));
     if (legacySelections && typeof legacySelections === "object") {
-      fresh.selections = legacySelections;
+      fresh.selections = migrateSelectionsIds(legacySelections);
     }
     if (legacySchedule && typeof legacySchedule === "object") {
       fresh.itinerary = migrateOldScheduleToItinerary(legacySchedule);

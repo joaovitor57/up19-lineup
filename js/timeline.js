@@ -190,7 +190,7 @@
           if (endMin > 1440) crossesMidnight = true;
         } else if (endMin <= startMin) {
           endMin += 1440;
-          crossesMidnight = true;
+          if (endMin > 1440) crossesMidnight = true;
         }
 
         const startMs = baseMs + startMin * 60000;

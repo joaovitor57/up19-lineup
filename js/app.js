@@ -1,12 +1,12 @@
 /**
- * Controlador principal do app Universo Paralello #19 (v1.5.14).
+ * Controlador principal do app Universo Paralello #19 (v1.5.15).
  * Carrega data/lineup.json (com fallback local), gerencia busca sem acento,
  * filtros, roteiro dinâmico por blocos, compartilhamento PNG e ciclo de vida PWA/Offline.
  */
 (function (global) {
   "use strict";
 
-  const APP_VERSION = "1.5.14";
+  const APP_VERSION = "1.5.15";
   const PRIORITY_SYMBOLS = { must: "★", want: "✓", maybe: "?" };
   const PRIORITY_LABELS = { must: "Imperdível", want: "Quero ver", maybe: "Se der" };
 
@@ -293,7 +293,12 @@
         }
       }
     }
-    return a.artist.name.localeCompare(b.artist.name, "pt-BR");
+    const nameCmp = a.artist.name.localeCompare(b.artist.name, "pt-BR");
+    if (nameCmp !== 0) return nameCmp;
+    if (a.artist.day && b.artist.day && a.artist.day !== b.artist.day) {
+      return a.artist.day < b.artist.day ? -1 : 1;
+    }
+    return String(a.artist.startTime || "").localeCompare(String(b.artist.startTime || ""));
   }
 
   function buildArtistCardHtml(artist, status) {
@@ -520,7 +525,7 @@
       html += '<div class="artist-grid">';
       for (let k = 0; k < g.items.length; k++) {
         const it = g.items[k];
-        const orig = g.stageObj ? g.stageObj.artists.find(function (a) { return a.name === it.name; }) : null;
+        const orig = g.stageObj ? g.stageObj.artists.find(function (a) { return a.id === it.id; }) : null;
         if (orig) {
           html += buildArtistCardHtml(orig, it.status);
         }
