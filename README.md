@@ -163,3 +163,8 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **Atualização de horários até 29/12:** aplicada a leitura das capturas da prévia oficial para **27/12** (*Main Floor*, *303 Stage*, *Chill Out*, *UP Beach Club*), **28/12** (todos os 7 palcos musicais) e **29/12** (*Main Floor*, *303 Stage*, *Palco Paralello*, *Chill Out*, *Tropikalien*, *Artboat*, *UP Beach Club*).
 - **Novos nomes e ajustes:** adicionados *Higher1*, *T Cardoso*, *Ozmar*, *Blazy b2b Phaxe* e *Alok* no *Artboat* (29/12); grafias alinhadas (*Future Frequency*, *Wicked Digital*, *E.D.E.R*, *Adnan Sharif*); *Marcello Paulista* movido para `29/12` e *Victor Lou b2b Blazy* para `28/12` conforme as fotos.
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.12`.
+
+## Novidades da v1.5.13 (Grade Completa 27/12 a 03/01 Aplicada via texto.txt)
+- **Timetable completo aplicado:** 459 slots de `27/12` a `03/01` importados para *Main Floor*, *303 Stage*, *Palco Paralello*, *Chill Out*, *Tropikalien*, *Artboat* e *UP Beach Club*, com horários de término calculados pelo próximo set da pista.
+- **Normalização de nomes e fallback offline:** grafias unificadas e `data/local-preview-fallback.js` sincronizado com `data/lineup.json`.
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.13`.
