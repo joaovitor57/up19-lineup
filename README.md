@@ -168,3 +168,7 @@ Assim que esses campos forem preenchidos, o app exibirá automaticamente o selo 
 - **Timetable completo aplicado:** 459 slots de `27/12` a `03/01` importados para *Main Floor*, *303 Stage*, *Palco Paralello*, *Chill Out*, *Tropikalien*, *Artboat* e *UP Beach Club*, com horários de término calculados pelo próximo set da pista.
 - **Normalização de nomes e fallback offline:** grafias unificadas e `data/local-preview-fallback.js` sincronizado com `data/lineup.json`.
 - **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.13`.
+
+## Novidades da v1.5.14 (Merge Oficial texto.txt + Preservação de Itens Fora do Vazamento)
+- **Base oficial aplicada:** 459 slots de `texto.txt` sincronizados nos 7 palcos musicais, com preservação explícita dos artistas que não constam no arquivo oficial (marcados com tag `vazado/catalogo`).
+- **Cache offline atualizado (`sw.js`):** versão elevada para `up19-cache-v1.5.14`.
